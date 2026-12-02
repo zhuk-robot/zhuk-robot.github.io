@@ -43,8 +43,16 @@ nav.top a.on{color:var(--ink);background:var(--soft)}
 .seg button{padding:8px 12px;border:0;border-right:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
 .seg button:last-child{border-right:0}
 .seg button.on{background:var(--ink);color:#fff}
-#vmove{padding:8px 14px;border:1px solid var(--ink);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
-#vmove.on{background:var(--accent);border-color:var(--accent);color:#fff}
+#vmove,#vdance{padding:8px 14px;border:1px solid var(--ink);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+#vmove.on,#vdance.on{background:var(--accent);border-color:var(--accent);color:#fff}
+#pick{position:absolute;z-index:3;left:20px;top:84px;width:300px;max-width:calc(100% - 40px);background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:10px 36px 10px 12px;font-size:13px;line-height:1.45}
+#pick[hidden]{display:none}
+#pick b{display:block;font-size:14px;margin-bottom:2px}
+#pick p{margin:0;color:var(--muted)}
+#pick .sz{font:12px var(--mono);color:var(--ink);margin-top:6px}
+#pick .sz:empty{display:none}
+#pickx{position:absolute;top:4px;right:4px;width:28px;height:28px;border:0;background:none;color:var(--muted);font-size:16px;cursor:pointer;border-radius:6px}
+#pickx:hover{color:var(--ink);background:var(--soft)}
 .hidden{display:none}
 .viewbox.max{position:fixed;inset:0;z-index:50;border-radius:0;border:0}
 .viewbox.max .vwrap{flex:1;min-height:0}
@@ -117,7 +125,11 @@ table.parts tbody tr{cursor:pointer}
 .ov-tl{top:12px;left:14px;right:64px}.ov-tl h1{font-size:21px}#vmax span{display:none}
 .dock{gap:8px}.dock .sp{display:none}
 .seg{flex:1 1 100%}.seg button{flex:1 1 0;padding:9px 4px}
-#vmove,.dock .btn{flex:1 1 0}
+#vmove,#vdance,.dock .btn{flex:1 1 0}
+#pick{top:auto;bottom:12px;left:12px;width:auto;right:12px;max-width:none}
+.seg.moods{display:grid;grid-template-columns:repeat(3,1fr)}
+.seg.moods button:nth-child(3n){border-right:0}
+.seg.moods button:nth-child(-n+3){border-bottom:1px solid var(--line)}
 h2{font-size:22px}section{padding:48px 0 0}
 .pogo{flex-wrap:wrap}.pogo div{flex:1 1 30%}
 .tbl td.m{white-space:normal;overflow-wrap:anywhere}
@@ -141,15 +153,17 @@ h2{font-size:22px}section{padding:48px 0 0}
 <div class="ov ov-tl"><h1>Робот «Жук»</h1><div class="dims"><span id="dimsnote"></span> · <b id="dims"></b></div></div>
 <div class="ov ov-tr"><button class="btn" id="vmax" aria-label="На весь экран">⤢<span> На весь экран</span></button></div>
 <div class="ov ov-bl"><p id="motion"></p></div>
-<div class="ov ov-br">Тяни — крутить<br>Ctrl + колесо или щипок — приблизить</div>
+<div id="pick" hidden role="status"><button id="pickx" aria-label="Закрыть">✕</button><b id="pickn"></b><p id="pickd"></p><div class="sz" id="picks"></div></div>
+<div class="ov ov-br">Тяни — крутить · нажми на деталь — что это<br>Ctrl + колесо или щипок — приблизить</div>
 </div>
 <div class="dock">
 <div class="seg"><button class="b bd on" data-b="tr">Гусеницы</button><button class="b bd" data-b="dk">Подставка</button><button class="b bd" data-b="sp">Паучок</button></div>
 <div class="seg" id="mode"><button class="on" data-mode="design">Дизайн</button><button data-mode="inner">Начинка</button></div>
 <button class="b" id="vmove">▶ Движение</button>
+<button class="b" id="vdance">♪ Танец</button>
 <span class="sp"></span>
 <div class="seg"><button class="b" id="vreset">Авто</button><button class="b" id="vfront">Спереди</button><button class="b" id="vside">Сбоку</button><button class="b" id="vtop">Сверху</button></div>
-<div class="seg"><button class="b em on" data-e="j">Радость</button><button class="b em" data-e="s">Грусть</button><button class="b em" data-e="c">Интерес</button></div>
+<div class="seg moods"><button class="b em on" data-e="j">Радость</button><button class="b em" data-e="s">Грусть</button><button class="b em" data-e="c">Интерес</button><button class="b em" data-e="a">Злость</button><button class="b em" data-e="u">Удивление</button><button class="b em" data-e="z">Сон</button></div>
 <div class="hidden"><input type="range" id="op" min="0" max="100" value="25" aria-label="Непрозрачность корпуса"><span id="opv">25%</span><input type="checkbox" id="inner" checked><input type="checkbox" id="gridc" checked></div>
 </div>
 </div>
@@ -623,6 +637,7 @@ var view=document.getElementById('view');
 function $(id){return document.getElementById(id);}
 var mode='tr';
 var moving=false,odo=0,gt=0,lastT=0,motionTxt='';
+var dancing=false,dz=0,sel=null,selBox=null,selMat=null;
 var S=null;
 try{
 var W=view.clientWidth||360,H=view.clientHeight||420;
@@ -671,22 +686,244 @@ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',function(e){if(!(e.ctrlKey||e.metaKey))return;e.preventDefault();dist=Math.max(160,Math.min(1000,dist*(1+e.deltaY*0.001)));auto=false;},{passive:false});
 function resize(){W=view.clientWidth||W;H=view.clientHeight||H;rend.setSize(W,H);cam.aspect=W/H;cam.updateProjectionMatrix();}
 window.addEventListener('resize',resize);
-var E={j:{l:0.17,r:-0.17,a:1,b:1},s:{l:1.83,r:-1.83,a:0.55,b:0.55},c:{l:0,r:-1.22,a:1.2,b:0.85}};
-var cur={l:0.17,r:-0.17,a:1,b:1},tgt=E.j;
+// Эмоции: l/r — углы ушек, a/b — высота глаз, w — ширина глаз, y — сдвиг глаз, t — наклон глаз, k — цвет, n — не моргать
+var E={j:{l:0.17,r:-0.17,a:1,b:1,w:1,y:0,t:0,k:0x8ff5e4},
+s:{l:1.83,r:-1.83,a:0.55,b:0.55,w:1,y:0,t:0,k:0x8ff5e4},
+c:{l:0,r:-1.22,a:1.2,b:0.85,w:1,y:0,t:0,k:0x8ff5e4},
+a:{l:0.95,r:-0.95,a:0.42,b:0.42,w:1.45,y:-2,t:0.42,k:0xff6a52},
+u:{l:-0.1,r:0.1,a:0.86,b:0.86,w:1.7,y:3,t:0,k:0xc8fdf6},
+z:{l:1.35,r:-1.35,a:0.09,b:0.09,w:1.25,y:-6,t:0,k:0x4f9f95,n:1}};
+for(var ek in E){E[ek].kc=C(E[ek].k);}
+window.__E=E;
+var cur={l:0.17,r:-0.17,a:1,b:1,w:1,y:0,t:0},tgt=E.j;
+var haloL=S.eyeL.children[1].material,haloR=S.eyeR.children[1].material;
 function tick(t){
 for(var k in cur){cur[k]+=(tgt[k]-cur[k])*0.08;}
-S.earL.rotation.z=cur.l+Math.sin(t*0.003)*0.03;S.earR.rotation.z=cur.r+Math.sin(t*0.0031+1)*0.03;
-var bl=((t%3300)<110)?0.1:1;
-S.eyeL.scale.y=cur.a*bl;S.eyeR.scale.y=cur.b*bl;
 var dt=lastT?Math.min(0.05,(t-lastT)/1000):0;lastT=t;var info='';
-if(S.spider.visible){if(moving){gt+=dt;odo+=dt*S.speedSp;}var sw=S.gait(gt,moving);if(moving)info='Паучок ходит «треногой»: три ноги в воздухе (оранжевые кончики), три стоят на столе, поэтому он не падает. Сейчас в воздухе: '+(sw||'—')+'. Серво в корпусе поворачивает ногу вперёд-назад, серво в колене поднимает и опускает голень.';}
+var db=0;if(dancing){dz+=dt;db=dz*Math.PI*2*1.1;}
+var ew=dancing?Math.sin(db*2)*0.45:0,sl=tgt.n?Math.sin(t*0.0012)*0.06:0;
+S.earL.rotation.z=cur.l+ew+sl+Math.sin(t*0.003)*0.03;S.earR.rotation.z=cur.r+ew-sl+Math.sin(t*0.0031+1)*0.03;
+var bl=(!tgt.n&&(t%3300)<110)?0.1:1;
+S.eyeL.scale.set(cur.w,cur.a*bl,1);S.eyeR.scale.set(cur.w,cur.b*bl,1);
+var ey=37+cur.y+(dancing?Math.abs(Math.sin(db))*1.5:0);S.eyeL.position.y=ey;S.eyeR.position.y=ey;
+var ex=dancing?Math.sin(db*0.5)*3:0;S.eyeL.position.x=-15.5+ex;S.eyeR.position.x=15.5+ex;
+S.eyeL.rotation.z=-cur.t;S.eyeR.rotation.z=cur.t;
+S.M.cyan.color.lerp(tgt.kc,0.08);haloL.color.lerp(tgt.kc,0.08);haloR.color.lerp(tgt.kc,0.08);
+if(dancing){
+// Голова закреплена на теле: двигаются только ушки (серво), глаза (экран) и само тело — гусеницами или ногами
+var yaw=S.body.visible?Math.sin(db*0.5)*0.4:0;
+S.headG.rotation.set(0,yaw,0);
+if(S.body.visible){S.body.rotation.y=yaw;
+var TA=S.tracks,tw=yaw*(CH.W/2+TRK.W/2);S.tracks=[TA[0]];S.animTracks(odo+tw);S.tracks=[TA[1]];S.animTracks(odo-tw);S.tracks=TA;}
+if(S.spider.visible)spiderDance();else S.headG.position.z=0;
+info=S.spider.visible?'Танец: «волна» ногами по кругу, потом «ча-ча» — 2 шага вперёд и 2 назад, и машет передними лапами. Корпус не крутится, голова закреплена.':
+S.body.visible?'Танец: ушки машут, глаза пляшут на экране, гусеницы крутятся навстречу и поворачивают робота. Голова закреплена.':
+'Танец на подставке: ушки машут, глаза пляшут на экране. Робот стоит на месте.';}
+else if(S.spider.visible){if(moving){gt+=dt;odo+=dt*S.speedSp;}var sw=S.gait(gt,moving);if(moving)info='Паучок ходит «треногой»: три ноги в воздухе (оранжевые кончики), три стоят на столе, поэтому он не падает. Сейчас в воздухе: '+(sw||'—')+'. Серво в корпусе поворачивает ногу вперёд-назад, серво в колене поднимает и опускает голень.';}
 else if(S.body.visible){if(moving){odo+=dt*40;}S.animTracks(odo);if(moving)info='Моторы N20 крутят задние звёздочки, лента бежит по каткам и толкает робота вперёд. Поворот: моторы крутятся с разной скоростью.';}
 else if(moving){info='Подставка стоит на месте: голова садится сверху на 6 pogo-контактов и 2 магнита и заряжается.';}
 grid.position.z=-(odo%10);
 if(info!==motionTxt){motionTxt=info;$('motion').textContent=info;}
+if(!dancing&&(S.spider.position.y!==0||S.spider.position.z!==0)){S.spider.position.set(0,0,0);S.headG.position.z=0;if(mode==='sp')S.headG.position.y=HEAD_Y.sp;}
 if(auto){az+=0.003;}
+if(sel&&!shown(sel.o))select(null);
+if(selBox)selBox.update();
 place();rend.render(scene,cam);requestAnimationFrame(tick);}
 requestAnimationFrame(tick);
+// ---------- Детализация начинки: узнаваемые модули в тех же габаритах p.s.
+// Брусок детали (p.mesh) остаётся невидимым — по нему работают клик, подсветка и проверка влезания.
+var DMC={},DBOX=new THREE.BoxGeometry(1,1,1),PADG=new THREE.CylinderGeometry(0.6,0.6,0.15,10);
+function dm(c,r,m,o){var k=c+'_'+r+'_'+m+'_'+(o||1);if(!DMC[k]){DMC[k]=new THREE.MeshStandardMaterial({color:C(c),roughness:r,metalness:m});if(o){DMC[k].transparent=true;DMC[k].opacity=o;}}return DMC[k];}
+var GOLD=dm(0xc9a227,0.35,0.9),SILV=dm(0xc5c9cf,0.3,0.9),CHIP=dm(0x17181b,0.45,0.15),BLK=dm(0x222326,0.65,0.05),WHT=dm(0xeeeeea,0.6,0),
+RED=dm(0xc0392b,0.5,0),BLKW=dm(0x111111,0.5,0),TAN=dm(0xb08a5a,0.6,0),GRN=dm(0x2e8b57,0.6,0),COP=dm(0xc87533,0.35,0.8);
+function db(g,w,h,d,x,y,z,m){var o=new THREE.Mesh(DBOX,m);o.scale.set(w,h,d);o.position.set(x,y,z);g.add(o);return o;}
+function dc(g,r,h,x,y,z,m,ax,rt,seg){var o=new THREE.Mesh(new THREE.CylinderGeometry(rt==null?r:rt,r,h,seg||20),m);o.position.set(x,y,z);
+if(ax==='x')o.rotation.z=-Math.PI/2;else if(ax==='z')o.rotation.x=Math.PI/2;g.add(o);return o;}
+function pads(g,n,x0,z0,dx,dz,y){for(var i=0;i<n;i++){var o=new THREE.Mesh(PADG,GOLD);o.position.set(x0+dx*i,y+0.08,z0+dz*i);g.add(o);}}
+function plate(g,W,H,D,col){var t=Math.min(1.6,H*0.5);db(g,W,t,D,0,-H/2+t/2,0,dm(col,0.55,0.1));return -H/2+t;}
+function row(n,len){return {n:n,step:Math.min(2.54,(len-2)/Math.max(1,n-1))};}
+// Платы: холст — ширина X, толщина вверх по Y, глубина Z; поверхность платы = top
+var BRD={
+esp:function(g,W,H,D,c){var t=plate(g,W,H,D,c);db(g,18,2.6,15.5,W/2-11,t+1.3,0,SILV);db(g,6,0.05,15.5,W/2-2.6,t+0.03,0,dm(0x0e3b25,0.5,0.1));
+db(g,7.5,3.2,9,-W/2+3.4,t+1.6,0,SILV);db(g,3.5,1.6,12,-8,t+0.8,0,BLK);db(g,5,1,5,-17,t+0.5,-5,CHIP);db(g,3,1.2,3,-17,t+0.6,6,SILV);db(g,3,1.2,3,-12,t+0.6,6,SILV);
+var r=row(20,W-8);pads(g,r.n,-W/2+4,-D/2+1.3,r.step,0,t);pads(g,r.n,-W/2+4,D/2-1.3,r.step,0,t);},
+tp:function(g,W,H,D,c){var t=plate(g,W,H,D,c);db(g,9,Math.min(3.2,H/2-t),7.5,0,t+Math.min(3.2,H/2-t)/2,-D/2+3.6,SILV);db(g,5,1.4,4,4,t+0.7,3,CHIP);db(g,3,1,3,-6,t+0.5,4,CHIP);
+db(g,1.6,0.6,0.8,9,t+0.3,0,RED);db(g,1.6,0.6,0.8,9,t+0.3,2,dm(0x2a6fdb,0.4,0));pads(g,2,-W/2+2,D/2-1.5,0,-2.5,t);pads(g,2,W/2-2,D/2-1.5,0,-2.5,t);},
+amp:function(g,W,H,D,c){var t=plate(g,W,H,D,c);db(g,3,0.8,3,0,t+0.4,0,CHIP);db(g,2,1,1.2,4,t+0.5,-3,TAN);db(g,2,1,1.2,-4,t+0.5,-3,TAN);
+var r=row(7,D);pads(g,r.n,-W/2+1.3,-D/2+1.5,0,r.step,t);pads(g,2,W/2-1.5,-1.5,0,3,t);},
+mic:function(g,W,H,D,c){var t=-H/2+1.6;dc(g,W/2,1.6,0,-H/2+0.8,0,dm(c,0.55,0.1));db(g,4,1,3,0,t+0.5,1,SILV);pads(g,6,-3.2,-4.5,1.3,0,t);},
+tch:function(g,W,H,D,c){var t=plate(g,W,H,D,c);dc(g,4,0.12,-2.5,t+0.06,0,COP);db(g,3,0.9,1.6,4.5,t+0.45,0,CHIP);pads(g,3,W/2-1.3,-2.5,0,2.5,t);},
+reg:function(g,W,H,D,c){var t=plate(g,W,H,D,c);var ih=Math.min(2.2,H/2-t);db(g,5,ih,5,-3.5,t+ih/2,0,dm(0x3b3b3e,0.6,0.2));db(g,3,0.8,3,3.5,t+0.4,-2.5,CHIP);
+db(g,2,1.2,1.2,3.5,t+0.6,2,TAN);db(g,2,1.2,1.2,6.5,t+0.6,2,TAN);pads(g,2,-W/2+1.3,-D/2+2,0,D-4,t);pads(g,2,W/2-1.3,-D/2+2,0,D-4,t);},
+drv:function(g,W,H,D,c){var t=plate(g,W,H,D,c);db(g,4.4,1,5,0,t+0.5,0,CHIP);db(g,2,1,1.2,0,t+0.5,4.5,TAN);var r=row(6,D);pads(g,r.n,-W/2+1.3,-D/2+1.5,0,r.step,t);pads(g,r.n,W/2-1.3,-D/2+1.5,0,r.step,t);},
+c3:function(g,W,H,D,c){var t=plate(g,W,H,D,c);db(g,9,Math.min(3.2,H/2-t),7.5,0,t+Math.min(3.2,H/2-t)/2,-D/2+3.4,SILV);db(g,5,0.9,5,0,t+0.45,1.5,CHIP);db(g,6,1,2,0,t+0.5,D/2-1.6,dm(0x1c1c1c,0.3,0.2));
+db(g,2.6,1,2,-5.5,t+0.5,-3,SILV);db(g,2.6,1,2,5.5,t+0.5,-3,SILV);var r=row(8,D-6);pads(g,r.n,-W/2+1.3,-D/2+5,0,r.step,t);pads(g,r.n,W/2-1.3,-D/2+5,0,r.step,t);},
+mpu:function(g,W,H,D,c){var t=plate(g,W,H,D,c);db(g,4,0.9,4,0,t+0.45,1,CHIP);db(g,2.9,1,1.6,-6,t+0.5,1,CHIP);db(g,2,0.8,1.2,5.5,t+0.4,2,TAN);var r=row(8,W);pads(g,r.n,-W/2+1.4,-D/2+1.4,r.step,0,t);},
+pca:function(g,W,H,D,c){var t=plate(g,W,H,D,c);db(g,4.4,1,9.7,2,t+0.5,-4,CHIP);var th=Math.min(6,H/2-t);db(g,7.6,th,10,2,t+th/2,D/2-6,dm(0x1f6b3a,0.55,0));
+db(g,2.4,0.4,2.4,2,t+th-0.2,D/2-8.5,SILV);db(g,2.4,0.4,2.4,2,t+th-0.2,D/2-3.5,SILV);
+for(var k=0;k<3;k++)pads(g,16,-W/2+1.4+k*2.54,-D/2+4,0,2.54,t);pads(g,6,-W/2+6,-D/2+1.4,2.54,0,t);pads(g,6,-W/2+6,D/2-1.4,2.54,0,t);},
+tf:function(g,W,H,D,c){var t=plate(g,W,H,D,c);db(g,4.4,1,2.4,0,t+0.5,-D/2+5,CHIP);db(g,1.4,0.6,1,-1,t+0.3,-D/2+5,dm(0x55606e,0.2,0.4));db(g,2.9,1,1.6,0,t+0.5,1,CHIP);
+db(g,2,0.8,1.2,-2.5,t+0.4,4.5,TAN);pads(g,6,-W/2+1.2,D/2-1.4,(W-2.4)/5,0,t);}
+};
+function addBoard(g,p,k,vert){var s=p.s;if(!vert){BRD[k](g,s[0],s[1],s[2],p.col);return;}
+var w=new THREE.Group();w.rotation.x=Math.PI/2;g.add(w);BRD[k](w,s[0],s[2],s[1],p.col);}
+// Серво: холст — длина X (вал у +X), высота Y (вал вверх), толщина Z
+function servo(g,L,H,T,col,mg){var Lb=mg?L*0.706:L,Lt=mg?L:L+9.5,hb=H*0.78,y0=-H/2,body=dm(col,mg?0.45:0.35,0.05,mg?0:0.92);
+db(g,Lb,hb,T,0,y0+hb/2,0,body);db(g,Lt,2.4,T,0,y0+hb*0.8,0,body);
+[-1,1].forEach(function(sd){dc(g,1.1,2.5,sd*(Lt/2-2.2),y0+hb*0.8,0,BLKW);});
+var sx=Lb/2-T*0.48;dc(g,T*0.48,H-hb-1.2,sx,y0+hb+(H-hb-1.2)/2,0,body);dc(g,T*0.24,H*0.06,sx-T*0.55,y0+hb+H*0.03,0,body);
+dc(g,2.4,1.2,sx,H/2-0.6,0,WHT);db(g,T*1.15,1,3.2,sx-T*0.4,H/2-0.6,0,WHT);
+[0x6b3e1e,0xc0392b,0xe67e22].forEach(function(cc,i){dc(g,0.45,2.4,-Lb/2-1.1,y0+1.2+i*0,(i-1)*1,dm(cc,0.6,0),'x');});
+db(g,Lb*0.6,hb*0.45,0.05,-Lb*0.05,y0+hb*0.45,T/2+0.03,WHT);}
+function addServo(g,p,mg){var s=p.s,w=new THREE.Group();g.add(w);var out=(p.c[0]<0)?-1:1;
+if(mg){w.rotation.x=Math.PI;w.scale.x=out;servo(w,s[0],s[1],s[2],0x2b3f58,true);}
+else{w.rotation.x=-Math.PI/2;w.scale.x=out;servo(w,s[0],s[2],s[1],0x3b6fb6,false);}}
+// Мотор N20: вдоль X, вал наружу
+function motor(g,p){var s=p.s,L=s[0],h=s[1],d=s[2],w=new THREE.Group();g.add(w);if(p.c[0]<0)w.rotation.y=Math.PI;
+var x=L/2;dc(w,1.5,2.5,x-1.25,0,0,SILV,'x',null,12);x-=2.5;db(w,9,h,d,x-4.5,0,0,dm(0xd8c48a,0.35,0.8));x-=9;db(w,1,h*0.9,d*0.9,x-0.5,0,0,SILV);x-=1;
+var can=dc(w,d/2,13,x-6.5,0,0,SILV,'x');can.scale.x=h/d;x-=13;db(w,3,h,d,x-1.5,0,0,BLK);db(w,0.6,2.5,1.5,x-3.1,2.5,0,COP);db(w,0.6,2.5,1.5,x-3.1,-2.5,0,COP);}
+// Li-Po пакет: холст — A по X, толщина T по Y, B по Z, выводы у +Z
+function pouch(g,A,T,B,col){db(g,A,T,B*0.86,0,0,-B*0.07,dm(col,0.35,0.35));db(g,A*0.7,0.05,B*0.5,0,T/2+0.03,-B*0.1,WHT);
+db(g,A,T*0.25,B*0.05,0,0,B*0.385,dm(0xb9bdc3,0.3,0.7));db(g,A*0.75,T*0.45,B*0.04,0,0,B*0.43,GRN);
+dc(g,0.7,B*0.05,-A*0.15,0,B*0.475,RED,'z');dc(g,0.7,B*0.05,A*0.15,0,B*0.475,BLKW,'z');}
+var DET={
+scr:function(g,p){var s=p.s;db(g,s[0],s[1],1.4,0,0,-s[2]/2+0.7,SILV);db(g,s[0]-0.4,s[1]-0.4,1.6,0,0,-s[2]/2+2.2,WHT);
+db(g,s[0],s[1],1,0,0,s[2]/2-0.5,dm(0x07090c,0.15,0.3));db(g,s[0]-6,s[1]-4,0.05,0,0.6,s[2]/2+0.02,dm(0x101a26,0.1,0.2));},
+cam:function(g,p){var s=p.s;db(g,s[0],s[1],s[2]*0.5,0,0,-s[2]*0.25,BLK);dc(g,s[0]*0.38,s[2]*0.5,0,0,s[2]*0.25,BLK,'z');dc(g,s[0]*0.26,0.1,0,0,s[2]/2+0.05,dm(0x1d2a4a,0.05,0.6),'z');},
+bat:function(g,p){var w=new THREE.Group();w.rotation.x=Math.PI/2;g.add(w);pouch(w,p.s[0],p.s[2],p.s[1],p.col);},
+sbat:function(g,p){pouch(g,p.s[0],p.s[1],p.s[2],p.col);},
+spk:function(g,p){var s=p.s,r=s[0]/2,h=s[1],w=new THREE.Group();w.rotation.x=Math.PI;g.add(w);
+dc(w,r*0.62,h*0.42,0,-h/2+h*0.21,0,SILV);dc(w,r,h*0.12,0,h/2-h*0.06,0,BLK,null,r);dc(w,r*0.35,h*0.5,0,h*0.13,0,dm(0x5a5d63,0.8,0),null,r*0.9);dc(w,r*0.3,h*0.1,0,h*0.38,0,BLKW);},
+ir:function(g,p){var s=p.s,bh=s[1]*0.7;db(g,s[0],bh,s[2]*0.6,0,s[1]/2-bh/2,-s[2]*0.2,BLKW);
+var dmn=new THREE.Mesh(new THREE.SphereGeometry(s[0]*0.36,16,10,0,Math.PI*2,0,Math.PI/2),BLKW);dmn.rotation.x=Math.PI/2;dmn.position.set(0,s[1]/2-bh/2,s[2]*0.1);g.add(dmn);
+[-1.27,0,1.27].forEach(function(x){dc(g,0.25,s[1]-bh,x,-s[1]/2+(s[1]-bh)/2,-s[2]*0.2,SILV,null,null,6);});},
+tc:function(g,p){var s=p.s,hh=s[1]*0.6;db(g,s[0],hh,s[2],0,s[1]/2-hh/2,0,BLKW);
+dc(g,s[2]*0.4,s[1]-hh,-s[0]*0.25,-s[1]/2+(s[1]-hh)/2,0,dm(0x2f4fa8,0.2,0.1));dc(g,s[2]*0.4,s[1]-hh,s[0]*0.25,-s[1]/2+(s[1]-hh)/2,0,BLKW);},
+pg:function(g,p,down){var s=p.s;if(down){db(g,s[0],s[1]*0.55,s[2],0,s[1]/2-s[1]*0.275,0,BLKW);for(var k=0;k<6;k++){dc(g,0.9,s[1]*0.45,-10+k*4,-s[1]/2+s[1]*0.225,0,GOLD,null,null,12);}}
+else{db(g,s[0],s[1]-0.4,s[2],0,-0.2,0,BLKW);for(var k2=0;k2<6;k2++){dc(g,1.6,0.4,-10+k2*4,s[1]/2-0.2,0,GOLD,null,null,16);}}},
+ch:function(g,p){var s=p.s;db(g,s[0],s[1],s[2]*0.6,0,0,-s[2]*0.2,BLKW);db(g,s[0]-1,s[1]-1,s[2]*0.4,0,0,s[2]*0.3,GOLD);},
+ubec:function(g,p){var s=p.s;db(g,s[0]*0.96,s[1]*0.94,s[2]*0.86,0,0,0,dm(0x2a5db0,0.4,0.05));db(g,s[0]*0.7,0.05,s[2]*0.4,0,s[1]*0.47+0.03,0,WHT);
+dc(g,0.8,s[2]*0.07,-2,0,s[2]*0.465,RED,'z');dc(g,0.8,s[2]*0.07,2,0,s[2]*0.465,BLKW,'z');
+[0x6b3e1e,0xc0392b,0xe67e22].forEach(function(cc,i){dc(g,0.45,s[2]*0.07,(i-1)*1,0,-s[2]*0.465,dm(cc,0.6,0),'z');});}
+};
+// Склейка: все кусочки детали одного материала → один объект (меньше вызовов отрисовки, быстрее на телефоне)
+var _n3=new THREE.Matrix3(),_v3=new THREE.Vector3();
+function bake(g){g.updateMatrixWorld(true);var B={},o2,k3;
+g.traverse(function(o){if(!o.isMesh)return;var geo=o.geometry,b=B[o.material.uuid]||(B[o.material.uuid]={m:o.material,p:[],n:[],i:[]});
+_n3.getNormalMatrix(o.matrixWorld);var P=geo.attributes.position,N=geo.attributes.normal,base=b.p.length/3,flip=o.matrixWorld.determinant()<0,k,t;
+for(k=0;k<P.count;k++){_v3.fromBufferAttribute(P,k).applyMatrix4(o.matrixWorld);b.p.push(_v3.x,_v3.y,_v3.z);_v3.fromBufferAttribute(N,k).applyMatrix3(_n3).normalize();b.n.push(_v3.x,_v3.y,_v3.z);}
+var I=geo.index,cnt=I?I.count:P.count;for(t=0;t<cnt;t+=3){var a=I?I.getX(t):t,c=I?I.getX(t+1):t+1,d=I?I.getX(t+2):t+2;if(flip)b.i.push(base+a,base+d,base+c);else b.i.push(base+a,base+c,base+d);}
+if(geo!==DBOX&&geo!==PADG)geo.dispose();});
+var out=new THREE.Group();for(k3 in B){var bb=B[k3],ng=new THREE.BufferGeometry();ng.setAttribute('position',new THREE.Float32BufferAttribute(bb.p,3));
+ng.setAttribute('normal',new THREE.Float32BufferAttribute(bb.n,3));ng.setIndex(bb.i);o2=new THREE.Mesh(ng,bb.m);out.add(o2);}return out;}
+function buildDetail(p){if(!p.mesh)return;var par=p.mesh.parent;if(p.det){par.remove(p.det);p.det.traverse(function(o){if(o.isMesh)o.geometry.dispose();});p.det=null;}
+var g=new THREE.Group(),id=p.id,k2=id.slice(0,2);
+if(BRD[id])addBoard(g,p,id,false);else if(k2==='tf')addBoard(g,p,'tf',true);
+else if(k2==='sv')addServo(g,p,false);else if(k2==='sh')addServo(g,p,true);else if(k2==='mt')motor(g,p);
+else if(k2==='ir')DET.ir(g,p);else if(k2==='tc')DET.tc(g,p);else if(id==='pgh')DET.pg(g,p,true);else if(k2==='pg')DET.pg(g,p,false);
+else if(k2==='ch')DET.ch(g,p);else if(DET[id])DET[id](g,p);else return;
+g=bake(g);g.position.set(p.c[0],p.c[1],p.c[2]);par.add(g);p.det=g;var m=p.mesh.material;m.visible=false;m.transparent=true;m.opacity=0.35;m.depthWrite=false;m.color=C(0xe8742a);
+if(p.mesh.children[0])p.mesh.children[0].visible=false;}
+PARTS.forEach(buildDetail);
+window.__detail=buildDetail;
+// ---------- Танец паучка — связка 6 с, по кругу. Корпус не крутится, голова закреплена.
+// 0–3 с «Волна»: ноги по кругу поднимаются по одной (только коленом) — на полу всегда 5 ног.
+// 3–4,8 с «Ча-ча»: 2 шага вперёд и 2 назад походкой треногой; корпус едет так, что стоящие ступни не сдвигаются по Z.
+// 4,8–6 с пауза: машет левая передняя, потом правая.
+S.gait(0.15,true);var footUpM=null;S.legs.forEach(function(L){if(L.tip.material!==S.M.rubber)footUpM=L.tip.material;});
+S.gait(0,false);
+var WAVE=[0,2,4,5,3,1];
+function ease(q){return 0.5-0.5*Math.cos(Math.PI*q);}
+function spiderDance(){
+var T=dz%6,h=SPD.S/2,U=[0,0,0,0,0,0],Lf=[0,0,0,0,0,0],bz=0,i;
+if(T<3){var w=T/0.25,j=Math.floor(w)%6;Lf[WAVE[j]]=0.65*Math.sin(Math.PI*(w-Math.floor(w)));}
+else if(T<4.8){var st=(T-3)/0.45,n=Math.min(3,Math.floor(st)),f=st-n,q=ease(f),a,b,air;
+if(n===0){a=h*q;b=-h*q;air=0;bz=h*q;}
+else if(n===1){a=h*(1-q);b=-h*(1-q);air=0.5;bz=h+h*q;}
+else if(n===2){a=-h*q;b=h*q;air=0;bz=2*h-h*q;}
+else{a=-h*(1-q);b=h*(1-q);air=0.5;bz=h-h*q;}
+for(i=0;i<6;i++){var gr=S.legs[i].off;U[i]=(gr===0)?a:b;Lf[i]=(gr===air)?SPD.lift*Math.sin(Math.PI*f):0;}}
+else{var p=(T-4.8)/0.6,k2=Math.min(1,Math.floor(p)),f2=p-k2;U[k2]=7*Math.sin(4*Math.PI*f2);Lf[k2]=0.75*Math.sin(Math.PI*f2);}
+for(i=0;i<6;i++)legPoseD(S.legs[i],U[i],Lf[i]);
+S.spider.rotation.y=0;S.spider.position.set(0,0,bz);S.headG.position.set(0,HEAD_Y.sp,bz);}
+function legPoseD(L,u,lift){var Z=L.row*SPD.rho*Math.sin(SPD.ang)+u;var X=L.sd*Math.sqrt(Math.max(1,SPD.rho*SPD.rho-Z*Z));
+L.g.rotation.y=Math.atan2(-Z,X)-Math.atan2(-L.sg*SPD.tz,SPD.fx);L.kn.rotation.z=lift;L.tip.material=(lift>0.01&&footUpM)?footUpM:S.M.rubber;}
+// ---------- Нажми на деталь — подсветка и подпись
+var DESC={scr:'IPS-экран за стеклом: на нём глаза и эмоции. Подключён к S3 по SPI.',
+cam:'Камера 2 Мп над экраном: узнаёт хозяина, следит за ним, шлёт видео на телефон.',
+bat:'Аккумулятор головы 3,7 В. Хватает на 6–8 ч спокойной работы.',
+esp:'Главный мозг робота: Wi-Fi, Bluetooth, камера, 16 МБ флеш, 8 МБ PSRAM.',
+sv:'Маленький серво: поворачивает ушко — так робот показывает эмоции.',
+spk:'Динамик для звуков и речи.',
+amp:'Цифровой усилитель I2S → динамик. Питается прямо от Li-Po.',
+mic:'Цифровой микрофон I2S: слово-активатор и голосовые команды.',
+tp:'Заряжает Li-Po от USB-C током 1 А, ≈ 2–2,5 ч.',
+reg:'Делает ровные 3,3 В из Li-Po 3,0–4,2 В, чтобы голова не перезагружалась при разряде.',
+tch:'Сенсор касания на макушке: робот чувствует, когда его гладят.',
+pgh:'6 подпружиненных контактов + магнит: питание, земля и I2C к телу.',
+ir:'ИК-приёмник: ловит маяк подставки и пульт. Их три — чтобы знать, с какой стороны сигнал.',
+mt:'Мотор-редуктор: вал входит прямо в ведущую звёздочку гусеницы.',
+drv:'Драйвер двух моторов: задаёт скорость и направление.',
+c3:'Контроллер шасси: крутит моторы и читает датчики по командам головы.',
+mpu:'Гироскоп и акселерометр: знает наклон, удары и повороты.',
+tf:'Лазерный дальномер до 2 м: видит препятствия спереди.',
+tc:'ИК-датчик снизу: видит край стола и линию на полу.',
+pgc:'Разъём на крыше шасси: сюда садится голова.',
+ch:'Контакт зарядки спереди шасси.',
+sh:'Серво бедра: поворачивает ногу вперёд-назад.',
+pca:'Плата на 16 каналов: управляет 12 серво ног по командам головы (I2C).',
+sbat:'Аккумулятор паучка 7,4 В для серво.',
+ubec:'Понижает 7,4 В до 5 В для серво, ток до 5 А.',
+pgs:'Разъём на крыше паучка: сюда садится голова.'};
+function lab(o,n,d){if(o)o.userData.info={n:n,d:d};}
+PARTS.forEach(function(p){if(p.mesh)p.mesh.userData.info={n:p.name,d:DESC[p.id]||DESC[p.id.replace(/\d+$/,'')]||DESC[p.id.slice(0,2)]||'',part:p};});
+lab(S.headG,'Голова','Корпус 112 × 96 × 80 мм, стенка 2,4. Мозг и лицо робота, садится на любое тело.');
+lab(S.eyeL,'Глаза','Нарисованы на экране 2,8″ ST7789. Меняют форму и цвет под настроение.');lab(S.eyeR,'Глаза','Нарисованы на экране 2,8″ ST7789. Меняют форму и цвет под настроение.');
+lab(S.earL,'Ушко','Печатное ушко длиной 55 мм. Его поворачивает серво SG90.');lab(S.earR,'Ушко','Печатное ушко длиной 55 мм. Его поворачивает серво SG90.');
+S.headG.children.forEach(function(c){var y=c.position.y,z=c.position.z;
+if(y===69)lab(c,'Камера OV2640','Объектив камеры над экраном.');
+else if(y===8&&z>HEAD.D/2)lab(c,'Окно ИК-приёмника','За ним стоит VS1838B: ловит маяк подставки и пульт.');
+else if(y===37&&c!==S.eyeL&&c!==S.eyeR)lab(c,'Стекло экрана','Прозрачная крышка над экраном с глазами.');});
+lab(S.body,'Шасси','Корпус 70 × 96 × 36 мм между гусеницами. Внутри моторы, датчики и ESP32-C3.');
+S.body.children.forEach(function(c){var x=c.position.x,y=c.position.y,z=c.position.z;
+if(c.type==='Group'&&Math.abs(Math.abs(x)-(CH.W/2+TRK.W/2))<0.01)lab(c,'Гусеница','110 × 38 × 20 мм, лента из 44 звеньев. Ведущая звёздочка сзади на валу N20.');
+else if(y===24&&z>CH.D/2)lab(c,'Окно дальномеров','За ним 3 дальномера VL53L0X — видят препятствия.');
+else if(y===11&&z>CH.D/2)lab(c,'Контакт зарядки','Спереди шасси, x = ±10.');});
+lab(S.dock,'Подставка','112 × 100 × 30 мм. Сверху 6 pogo и 2 магнита, спереди ИК-маяк, сзади USB-C.');
+S.dock.children.forEach(function(c){var y=c.position.y,z=c.position.z;
+if(y===30.4)lab(c,'Pogo-контакт подставки','6 контактов: через них заряжается голова.');
+else if(y===30.3)lab(c,'Магнит','Держит голову на подставке.');
+else if(y===15&&z>50)lab(c,'ИК-маяк','По нему робот находит подставку.');
+else if(z<-50)lab(c,'Кабель USB-C','Питание подставки.');});
+var pd=S.partsD.children;lab(pd[0],'Плата USB-C','Вход питания подставки.');lab(pd[1],'Плата ИК-маяка','Мигает ИК-светодиодами, чтобы робот нашёл подставку.');
+lab(pd[2],'ИК-светодиод маяка','Светит вперёд, глазом не виден.');lab(pd[3],'ИК-светодиод маяка','Светит вперёд, глазом не виден.');lab(pd[4],'Провод питания','От USB-C к маяку и pogo.');
+lab(S.spider,'Корпус паучка','112 × 112 × 28 мм, днище на высоте 16 мм.');
+S.legs.forEach(function(L){lab(L.g,'Нога паучка, '+L.name,'Изогнутое бедро и голень с резиновым наконечником. Серво бедра в корпусе, серво колена внутри ноги.');});
+var PG={};PG[S.partsH.uuid]=PG[S.partsC.uuid]=PG[S.partsS.uuid]=PG[S.partsD.uuid]=1;
+function shown(o){while(o){if(!o.visible&&!PG[o.uuid])return false;o=o.parent;}return true;}
+function vis(o){while(o){if(!o.visible)return false;o=o.parent;}return true;}
+function infoOf(o){while(o){if(o.userData&&o.userData.info)return {o:o,i:o.userData.info};o=o.parent;}return null;}
+function select(f){
+if(selMat){if(selMat.__det)selMat.visible=false;else{selMat.emissive.setHex(0);selMat.emissiveIntensity=0;}selMat=null;}
+if(selBox){scene.remove(selBox);selBox.geometry.dispose();selBox=null;}
+sel=f;if(!f){$('pick').hidden=true;return;}
+selBox=new THREE.BoxHelper(f.o,0xe8742a);selBox.material.depthTest=false;selBox.material.transparent=true;selBox.renderOrder=10;scene.add(selBox);
+if(f.i.part&&f.o.material){selMat=f.o.material;selMat.__det=!!f.i.part.det;if(selMat.__det)selMat.visible=true;else if(selMat.emissive){selMat.emissive.setHex(0xe8742a);selMat.emissiveIntensity=0.8;}}
+$('pickn').textContent=f.i.n;$('pickd').textContent=f.i.d||'';
+$('picks').textContent=f.i.part?('Размер '+f.i.part.s.map(fmt).join(' × ').replace(/\./g,',')+' мм'):'';$('pick').hidden=false;}
+window.__select=select;
+var ray=new THREE.Raycaster(),v2=new THREE.Vector2();
+function pickAt(x,y){var r=cv.getBoundingClientRect();v2.set((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1);ray.setFromCamera(v2,cam);
+var hits=ray.intersectObjects([S.headG,S.body,S.dock,S.spider],true),best=null,first=null,inner=$('inner').checked;
+for(var i=0;i<hits.length;i++){var h=hits[i];if(h.object.type==='LineSegments'||!vis(h.object))continue;var f=infoOf(h.object);if(!f)continue;
+if(f.i.part){best=f;break;}if(!first)first=f;if(!inner)break;}
+select(best||first);}
+window.__pickAt=pickAt;
+var down=null;
+cv.addEventListener('pointerdown',function(e){down={x:e.clientX,y:e.clientY,n:Object.keys(ptrs).length};});
+cv.addEventListener('pointerup',function(e){if(!down)return;var ok=down.n===1&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<6;down=null;if(ok)pickAt(e.clientX,e.clientY);});
+$('pickx').onclick=function(){select(null);};
+window.__resetDance=function(){S.headG.rotation.set(0,0,0);S.headG.position.y=HEAD_Y[mode];S.body.rotation.y=0;S.spider.rotation.y=0;S.spider.position.set(0,0,0);S.headG.position.z=0;S.eyeL.position.x=-15.5;S.eyeR.position.x=15.5;};
 window.__reset=function(){az=0.65;el=0.32;dist=470;auto=true;};
 window.__front=function(){az=0;el=0.05;dist=470;auto=false;};
 window.__side=function(){az=Math.PI/2;el=0.05;dist=470;auto=false;};
@@ -700,7 +937,6 @@ var ch=(t==='tr');var tc=document.querySelectorAll('.grp-c');for(var i=0;i<tc.le
 var ts=document.querySelectorAll('.grp-s');for(var i2=0;i2<ts.length;i2++){ts[i2].style.opacity=(t==='sp')?'1':'0.45';}}
 var bbs=document.querySelectorAll('.bd');for(var i=0;i<bbs.length;i++){bbs[i].onclick=function(){setBody(this.getAttribute('data-b'));setActive('.bd',this);};}
 var ebs=document.querySelectorAll('.em');for(var j=0;j<ebs.length;j++){ebs[j].onclick=function(){if(S){tgt=window.__E[this.getAttribute('data-e')];}setActive('.em',this);};}
-window.__E={j:{l:0.17,r:-0.17,a:1,b:1},s:{l:1.83,r:-1.83,a:0.55,b:0.55},c:{l:0,r:-1.22,a:1.2,b:0.85}};
 var tgt;
 $('op').oninput=function(){if(!S)return;var v=this.value/100;S.M.shell.opacity=v;S.M.shell.depthWrite=(v>=0.99);$('opv').textContent=this.value+'%';};
 $('inner').onchange=function(){if(!S)return;S.partsH.visible=this.checked;S.partsC.visible=this.checked;S.partsS.visible=this.checked;S.partsD.visible=this.checked;};
@@ -709,7 +945,9 @@ $('vreset').onclick=function(){if(window.__reset)window.__reset();};
 $('vfront').onclick=function(){if(window.__front)window.__front();};
 $('vside').onclick=function(){if(window.__side)window.__side();};
 $('vtop').onclick=function(){if(window.__top)window.__top();};
-$('vmove').onclick=function(){moving=!moving;this.textContent=moving?'■ Стоп':'▶ Движение';this.className='b'+(moving?' on':'');};
+$('vmove').onclick=function(){moving=!moving;this.textContent=moving?'■ Стоп':'▶ Движение';this.className='b'+(moving?' on':'');if(moving&&dancing)$('vdance').click();};
+$('vdance').onclick=function(){dancing=!dancing;dz=0;this.textContent=dancing?'■ Стоп':'♪ Танец';this.className='b'+(dancing?' on':'');
+if(dancing&&moving)$('vmove').click();if(!dancing&&window.__resetDance)window.__resetDance();};
 
 function fmt(n){return (Math.round(n*100)/100).toString();}
 var rows={};
@@ -721,14 +959,14 @@ var tr=document.createElement('tr');
 var td0=document.createElement('td');var sw=document.createElement('span');sw.className='sw';sw.style.background='#'+('000000'+p.col.toString(16)).slice(-6);td0.appendChild(sw);
 var nm=document.createElement('span');nm.textContent=p.name;nm.className='nm';td0.appendChild(nm);tr.appendChild(td0);
 [0,1,2].forEach(function(i){var td=document.createElement('td');var inp=document.createElement('input');inp.type='number';inp.step='0.1';inp.min='0.1';inp.value=fmt(p.s[i]);inp.setAttribute('aria-label',p.name+' '+['X','Y','Z'][i]);
-inp.onchange=function(){var v=parseFloat(this.value);if(!(v>0)){this.value=fmt(p.s[i]);return;}p.s[i]=v;if(p.mesh)p.mesh.scale.set(p.s[0],p.s[1],p.s[2]);runCheck();};td.appendChild(inp);tr.appendChild(td);});
+inp.onchange=function(){var v=parseFloat(this.value);if(!(v>0)){this.value=fmt(p.s[i]);return;}p.s[i]=v;if(p.mesh)p.mesh.scale.set(p.s[0],p.s[1],p.s[2]);if(window.__detail){window.__detail(p);if(sel&&sel.o===p.mesh)window.__select(sel);}runCheck();};td.appendChild(inp);tr.appendChild(td);});
 var st=document.createElement('td');st.className='st';tr.appendChild(st);
 tr.onclick=function(e){if(e.target.tagName==='INPUT')return;flash(p);};
 rows[p.id]=st;tb.appendChild(tr);});});
 }
 function flash(p){if(!S||!p.mesh)return;if(p.g==='c'&&mode!=='tr'){setBody('tr');setActive('.bd',document.querySelector('.bd[data-b="tr"]'));}
 if(p.g==='s'&&mode!=='sp'){setBody('sp');setActive('.bd',document.querySelector('.bd[data-b="sp"]'));}
-var m=p.mesh.material;m.emissive=new THREE.Color(0xffaa33);m.emissiveIntensity=1.2;setTimeout(function(){m.emissiveIntensity=0;},1400);}
+if(window.__select)window.__select({o:p.mesh,i:p.mesh.userData.info});}
 function runCheck(){
 var res=checkAll(),bad=[];
 res.forEach(function(r){var el=rows[r.p.id];if(!el)return;if(r.probs.length){el.textContent='✗ '+r.probs.join('; ');el.className='st bad';bad.push(r);}else{el.textContent='✓ влезает';el.className='st ok';}});
@@ -743,6 +981,7 @@ if(k==='dk'||k==='sp'||k==='tr'){setBody(k);setActive('.bd',document.querySelect
 else if(k==='front'&&window.__front)window.__front();else if(k==='side'&&window.__side)window.__side();else if(k==='top'&&window.__top)window.__top();
 else if(k==='solid'&&S){S.M.shell.opacity=1;S.M.shell.depthWrite=true;$('op').value=100;$('opv').textContent='100%';}
 else if(k==='move'){$('vmove').click();}
+else if(k==='dance'){$('vdance').click();}
 else if(k==='sad'){tgt=window.__E.s;setActive('.em',document.querySelector('.em[data-e="s"]'));}
 });})();
 })();
