@@ -203,7 +203,7 @@ h2{font-size:22px}section{padding:48px 0 0}
 <li><b>×3</b><span>Дальномер VL53L0X, модуль GY-530</span><em>спереди</em></li>
 <li><b>×4</b><span>Датчик края TCRT5000, голый</span><em>углы дна, смотрят вниз с 6,4</em></li>
 <li><b>×1</b><span>Гироскоп MPU6050, модуль GY-521</span><em>в дне</em></li>
-<li><b>×2</b><span>Контакт зарядки</span><em>спереди, x = ±10</em></li>
+<li><b>×2</b><span>Контакт зарядки</span><em>спереди, x = ±10, к пластине подставки</em></li>
 <li><b>×1</b><span>Разъём 6 pogo</span><em>крыша</em></li>
 <li><b>×2</b><span>Звёздочка, натяжное колесо, 2 катка</span><em>на каждую гусеницу, печать</em></li>
 </ul>
@@ -211,12 +211,13 @@ h2{font-size:22px}section{padding:48px 0 0}
 
 <div class="mod">
 <div><h3>Подставка</h3><p class="role">Зарядка и «дом». На ней робот работает как часы.</p>
-<dl class="kv"><div><dt>Корпус</dt><dd>112 × 100 × 30</dd></div><div><dt>Всего с головой</dt><dd>112 × 105 × 147</dd></div></dl>
+<dl class="kv"><div><dt>Корпус</dt><dd>112 × 100 × 30</dd></div><div><dt>Пластина спереди</dt><dd>+12</dd></div><div><dt>Всего с головой</dt><dd>112 × 117 × 147</dd></div></dl>
 <button class="btn show3d" data-show="dk">Показать в 3D</button></div>
 <ul class="plist">
 <li><b>×1</b><span>Резиновый коврик сверху</span><em>98 × 86</em></li>
 <li><b>×1</b><span>6 pogo + 2 магнита</span><em>под разъём головы</em></li>
-<li><b>×2</b><span>ИК-светодиод (маяк)</span><em>спереди</em></li>
+<li><b>×2</b><span>ИК-светодиод (маяк)</span><em>спереди, на высоте 21</em></li>
+<li><b>×1</b><span>Пластина с 2 пружинными контактами</span><em>спереди внизу, для гусениц</em></li>
 <li><b>×1</b><span>Плата USB-C</span><em>сзади</em></li>
 </ul>
 </div>
@@ -241,9 +242,9 @@ h2{font-size:22px}section{padding:48px 0 0}
 <h2>Электрика</h2>
 <p class="sub">Голова — главная. Тела подключаются к ней через 6 pogo-контактов и общаются по I2C.</p>
 <div class="blk"><h3>Разъём голова ↔ тело <span class="tag">раскладка — предложение</span></h3>
-<p class="sub">Заняты 4 контакта, 2 в запасе. Порядок контактов нужно утвердить до печати.</p>
+<p class="sub">Заняты 5 контактов, 1 в запасе. Порядок контактов нужно утвердить до печати.</p>
 <div class="pogo">
-<div><b>1</b><span>GND</span></div><div><b>2</b><span>Питание</span></div><div><b>3</b><span>SDA</span></div><div><b>4</b><span>SCL</span></div><div class="free"><b>5</b><span>запас</span></div><div class="free"><b>6</b><span>запас</span></div>
+<div><b>1</b><span>GND</span></div><div><b>2</b><span>Питание</span></div><div><b>3</b><span>SDA</span></div><div><b>4</b><span>SCL</span></div><div><b>5</b><span>5 В заряд</span></div><div class="free"><b>6</b><span>запас</span></div>
 </div></div>
 
 <div class="two">
@@ -277,7 +278,7 @@ h2{font-size:22px}section{padding:48px 0 0}
 <tr><td>Серво ушек SG90 ×2</td><td class="m">ШИМ</td><td>эмоции ушами</td></tr>
 <tr><td>VS1838B ×3</td><td class="m">цифр. вход</td><td>направление на маяк, пульт</td></tr>
 <tr><td>TTP223</td><td class="m">цифр. вход</td><td>«погладить»</td></tr>
-<tr><td>TP4056</td><td class="m">—</td><td>заряд Li-Po от USB-C</td></tr>
+<tr><td>TP4056</td><td class="m">—</td><td>заряд Li-Po от USB-C или pogo №5 (через диод): от подставки или от контактов шасси</td></tr>
 <tr><td>Buck-boost 3,3 В</td><td class="m">→ пин 3V3</td><td>ровные 3,3 В от Li-Po 3,0–4,2 В; питает S3, экран, микрофон, TTP223. MAX98357 и SG90 — прямо от Li-Po</td></tr>
 </tbody></table></div>
 </section>
@@ -290,11 +291,11 @@ h2{font-size:22px}section{padding:48px 0 0}
 <tr><td>Гусеницы</td><td>2 × N20, DRV8833, 3 × VL53L0X, 4 × TCRT5000, MPU6050, pogo</td><td class="m">$22</td></tr>
 <tr><td>Контроллер шасси</td><td>ESP32-C3 SuperMini</td><td class="m">$3</td></tr>
 <tr><td>Расходники</td><td>пластик, провода, магниты, доставка</td><td class="m">$16</td></tr>
-<tr><td>Подставка</td><td>pogo, магниты, ИК-маяк, USB-C</td><td class="m">300–400 грн</td></tr>
+<tr><td>Подставка</td><td>pogo, магниты, ИК-маяк, USB-C, пластина с 2 пружинными контактами</td><td class="m">340–440 грн</td></tr>
 <tr><td>Паучок</td><td>12 × MG90S, PCA9685, Li-Po 2S, UBEC, зарядка 2S с балансиром (B3AC)</td><td class="m">$50–55</td></tr>
 </tbody></table>
 <div class="total"><span>Робот на гусеницах <b>≈ $77 ≈ 3 230 грн</b></span><span>С запасом 20% <b>≈ $92 ≈ 3 880 грн</b></span></div>
-<div class="total"><span>Всё вместе: + подставка и паучок <b>≈ $134–142 ≈ 5 630–5 940 грн</b></span><span>С запасом 20% <b>≈ $161–170 ≈ 6 760–7 130 грн</b></span></div>
+<div class="total"><span>Всё вместе: + подставка и паучок <b>≈ $135–143 ≈ 5 670–5 980 грн</b></span><span>С запасом 20% <b>≈ $162–171 ≈ 6 810–7 180 грн</b></span></div>
 <div class="two" style="margin-top:40px">
 <div class="blk"><h3>Время работы <span class="tag">оценка</span></h3>
 <table class="tbl"><tbody>
@@ -333,7 +334,7 @@ h2{font-size:22px}section{padding:48px 0 0}
 <ul class="n">
 <li>Голова 112 × 96 × 80 мм, стенка 2,4 мм, скругление рёбер 8 мм (3D-печать). Внутри — экран, батарея, плата, камера, динамик, ушные серво.</li>
 <li>Шасси 70 × 96 × 36 мм между двумя гусеницами по 20 мм. Моторы N20 стоят сзади, их валы идут прямо в ведущие звёздочки.</li>
-<li>В шасси свой контроллер ESP32-C3 SuperMini 22,5 × 18 мм (без штырьков, провода пайкой), лежит плашмя над драйвером и гироскопом, USB-C смотрит назад. Он крутит моторы, читает TCRT и держит XSHUT дальномеров, а дальномеры и гироскоп голова читает сама — все на одной шине I2C, C3 на ней ведомый (адрес 0x42). С головой — 4 контакта: питание, земля, SDA, SCL. 2 pogo остаются в запасе.</li>
+<li>В шасси свой контроллер ESP32-C3 SuperMini 22,5 × 18 мм (без штырьков, провода пайкой), лежит плашмя над драйвером и гироскопом, USB-C смотрит назад. Он крутит моторы, читает TCRT и держит XSHUT дальномеров, а дальномеры и гироскоп голова читает сама — все на одной шине I2C, C3 на ней ведомый (адрес 0x42). С головой — 5 контактов: питание, земля, SDA, SCL и 5 В зарядки. Спереди шасси 2 контакта зарядки: робот сам подъезжает носом по ИК-маяку и упирается ими в пластину подставки, а 5 В через диод идут на pogo №5 к зарядке головы TP4056. 1 pogo остаётся в запасе.</li>
 <li>Гусеница: длина 110 мм, высота 38 мм, ширина 20 мм. Ширина робота по гусеницам 110 мм.</li>
 <li>Датчики края стола смотрят вниз с высоты 6,4 мм. Если на столе будет ненадёжно — опусти их ниже при печати шасси.</li>
 <li>Экран взят как голая IPS-панель 69,2 × 50 мм. Если у тебя модуль с платой 86 × 50 мм, впиши 86 — станет ✗, и голову придётся делать шире.</li>
@@ -360,7 +361,7 @@ h2{font-size:22px}section{padding:48px 0 0}
 <li><div><b>Шасси на столе</b><span>C3 + DRV8833 + моторы, потом датчики. C3 прошить ведомым I2C (0x42) и проверить связь с S3 на макетке. Дальномеры: голова по очереди включает их через XSHUT и меняет адреса.</span></div></li>
 <li><div><b>Связь голова ↔ тело</b><span>Pogo + магнит. Проверить I2C через разъём и питание под нагрузкой моторов.</span></div></li>
 <li><div><b>Печать и сборка корпусов</b><span>Голова, шасси, гусеницы (44 звена × 2). Стенка 2,4 мм.</span></div></li>
-<li><div><b>Подставка</b><span>Pogo + магниты + ИК-маяк. Проверить заряд головы и поиск маяка.</span></div></li>
+<li><div><b>Подставка</b><span>Pogo + магниты + ИК-маяк + пластина с контактами. Проверить заряд головы, поиск маяка и заезд гусениц носом на пластину.</span></div></li>
 <li><div><b>Паучок</b><span>PCA9685 + 12 серво от своего 2S. Сначала одна нога, потом тренога. Заряжать 2S только балансной зарядкой, при выключенном паучке.</span></div></li>
 </ol>
 </section>
@@ -368,7 +369,6 @@ h2{font-size:22px}section{padding:48px 0 0}
 <section id="voprosy">
 <h2>Открытые вопросы</h2>
 <p class="sub">Решить до заказа деталей и печати.</p>
-<div class="q"><b>Контакты зарядки спереди шасси</b><span>Ответная часть на подставке пока не нарисована. Решить, как гусеницы встают на зарядку.</span></div>
 <div class="q"><b>Раскладка pogo</b><span>Утвердить порядок 6 контактов и где питание — до печати разъёмов.</span></div>
 <div class="q"><b>Реальные размеры деталей</b><span>Сейчас в модели типовые размеры с AliExpress. Модуль экрана с платой — 86 × 50, тогда голову придётся делать шире.</span></div>
 </section>
@@ -454,7 +454,7 @@ var w,d,h;
 var earTop=EAR.PY+EAR.L-6;
 if(t==='tr'){w=Math.max(HEAD.W,CH.W+2*TRK.W);d=Math.max(TRK.L,HEAD.D+Math.abs(EAR.PZ)-HEAD.D/2+2+HEAD.D/2);h=HEAD_Y.tr+earTop;
  var zmin=Math.min(-TRK.L/2,-(Math.abs(EAR.PZ)+3)),zmax=Math.max(TRK.L/2,HEAD.D/2);d=zmax-zmin;}
-else if(t==='dk'){w=HEAD.W;var zmin2=-(Math.abs(EAR.PZ)+3);d=Math.max(100/2,HEAD.D/2)-zmin2;h=HEAD_Y.dk+earTop;}
+else if(t==='dk'){w=HEAD.W;var zmin2=-(Math.abs(EAR.PZ)+3);d=Math.max(62,HEAD.D/2)-zmin2;h=HEAD_Y.dk+earTop;}
 else{var rx=SPD.hipX+SPD.rho+3,rz=SPD.hipZ+SPD.rho*Math.sin(SPD.ang)+SPD.S/2+3;w=2*rx;d=Math.max(rz,HEAD.D/2)+Math.max(rz,Math.abs(EAR.PZ)+3);h=HEAD_Y.sp+earTop;}
 return [Math.round(w),Math.round(d),Math.round(h)];
 }
@@ -562,15 +562,20 @@ dock.add(shellExt(112,100,30,14,4,M.shell));
 var mat=flat(rr(98,86,10),M.rubber);mat.rotation.x=-Math.PI/2;mat.position.set(0,30.06,-3);dock.add(mat);
 for(var k=0;k<6;k++){var pd=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,0.8,14),M.gold);pd.position.set(-10+k*4,30.4,30);dock.add(pd);}
 [-20,20].forEach(function(x){var mg=new THREE.Mesh(new THREE.CylinderGeometry(4,4,0.6,24),M.metal);mg.position.set(x,30.3,30);dock.add(mg);});
-var ir=flat(rr(40,6,3),M.orange);ir.position.set(0,15,50.1);dock.add(ir);
+var ir=flat(rr(40,6,3),M.orange);ir.position.set(0,21,50.1);dock.add(ir);
+// пластина зарядки гусениц: выступает вперёд между гусеницами, 2 пружинных контакта x ±10 на высоте 11 (как у шасси)
+var dkp=ext(rr(38,15,3),10,1,M.shell);dkp.position.set(0,8.5,55);dock.add(dkp);S.dkPlate=dkp;S.dkPins=[];
+[-10,10].forEach(function(x){var pad=new THREE.Mesh(new THREE.BoxGeometry(8,6,0.6),M.gold);pad.position.set(x,11,60.3);dock.add(pad);
+var pin=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.5,1.8,16),M.gold);pin.rotation.x=Math.PI/2;pin.position.set(x,11,61.5);dock.add(pin);S.dkPins.push(pad,pin);});
 var usb=flat(rr(9,3.4,1.5),new THREE.MeshBasicMaterial({color:C(0x050508)}));usb.rotation.y=Math.PI;usb.position.set(0,10,-50.1);dock.add(usb);
 var plug=ext(rr(12,6.5,3),16,0.5,M.dark);plug.position.set(0,10,-58.6);dock.add(plug);
 var cab=new THREE.Mesh(new THREE.CylinderGeometry(2,2,80,16),M.rubber);cab.rotation.x=Math.PI/2;cab.position.set(0,10,-106.6);dock.add(cab);
 S.partsD=new THREE.Group();dock.add(S.partsD);
 var ub=pcb(16,14,0x1d6b45);ub.position.set(0,5,-39);S.partsD.add(ub);box(ub,9,3.2,7.5,0,2.4,-4.5,M.metal);
-var ib=pcb(34,10,0x1d6b45);ib.rotation.x=Math.PI/2;ib.position.set(0,15,44.5);S.partsD.add(ib);
-[-8,8].forEach(function(x){var led=new THREE.Mesh(new THREE.CylinderGeometry(2.5,2.5,5,16),phys(0x3a2f4f,0.2,0));led.rotation.x=Math.PI/2;led.position.set(x,15,47.8);S.partsD.add(led);});
-S.partsD.add(seg(new THREE.Vector3(0,6.5,-34),new THREE.Vector3(0,12,43),0.8,M.dark));
+var ib=pcb(34,10,0x1d6b45);ib.rotation.x=Math.PI/2;ib.position.set(0,21,44.5);S.partsD.add(ib);
+[-8,8].forEach(function(x){var led=new THREE.Mesh(new THREE.CylinderGeometry(2.5,2.5,5,16),phys(0x3a2f4f,0.2,0));led.rotation.x=Math.PI/2;led.position.set(x,21,47.8);S.partsD.add(led);});
+S.partsD.add(seg(new THREE.Vector3(0,6.5,-34),new THREE.Vector3(0,18,43),0.8,M.dark));
+S.partsD.add(seg(new THREE.Vector3(4,5,-34),new THREE.Vector3(4,9,48),0.8,M.dark));
 // ---------- Паучок: 6 ног, на каждой 2 серво MG90S (в корпусе — поворот вперёд/назад, в колене — подъём). Колени выше корпуса, корпус низко.
 var spider=new THREE.Group();spider.visible=false;scene.add(spider);S.spider=spider;
 var sb=shellExt(SPB.W,SPB.D,SPB.H,SPB.R,SPB.B,M.shell);sb.position.y=SPB.Y0;spider.add(sb);
@@ -860,7 +865,7 @@ mic:'Цифровой микрофон I2S: слово-активатор и г�
 tp:'Заряжает Li-Po от USB-C током 1 А, ≈ 2–2,5 ч.',
 reg:'Делает ровные 3,3 В из Li-Po 3,0–4,2 В, чтобы голова не перезагружалась при разряде.',
 tch:'Сенсор касания на макушке: робот чувствует, когда его гладят.',
-pgh:'6 подпружиненных контактов + магнит: питание, земля и I2C к телу.',
+pgh:'6 подпружиненных контактов + магнит: питание, земля и I2C к телу, №5 — 5 В для зарядки.',
 ir:'ИК-приёмник: ловит маяк подставки и пульт. Их три — чтобы знать, с какой стороны сигнал.',
 mt:'Мотор-редуктор: вал входит прямо в ведущую звёздочку гусеницы.',
 drv:'Драйвер двух моторов: задаёт скорость и направление.',
@@ -869,7 +874,7 @@ mpu:'Гироскоп и акселерометр: знает наклон, уд
 tf:'Лазерный дальномер до 2 м: видит препятствия спереди.',
 tc:'ИК-датчик снизу: видит край стола и линию на полу.',
 pgc:'Разъём на крыше шасси: сюда садится голова.',
-ch:'Контакт зарядки спереди шасси.',
+ch:'Контакт зарядки спереди шасси: упирается в пластину подставки, 5 В идут на pogo №5 к зарядке головы.',
 sh:'Серво бедра: поворачивает ногу вперёд-назад.',
 pca:'Плата на 16 каналов: управляет 12 серво ног по командам головы (I2C).',
 sbat:'Аккумулятор паучка 7,4 В для серво. Заряжается внешней зарядкой 2S с балансиром через разъём в днище.',
@@ -889,14 +894,16 @@ S.body.children.forEach(function(c){var x=c.position.x,y=c.position.y,z=c.positi
 if(c.type==='Group'&&Math.abs(Math.abs(x)-(CH.W/2+TRK.W/2))<0.01)lab(c,'Гусеница','110 × 38 × 20 мм, лента из 44 звеньев. Ведущая звёздочка сзади на валу N20.');
 else if(y===24&&z>CH.D/2)lab(c,'Окно дальномеров','За ним 3 дальномера VL53L0X — видят препятствия.');
 else if(y===11&&z>CH.D/2)lab(c,'Контакт зарядки','Спереди шасси, x = ±10.');});
-lab(S.dock,'Подставка','112 × 100 × 30 мм. Сверху 6 pogo и 2 магнита, спереди ИК-маяк, сзади USB-C.');
+lab(S.dock,'Подставка','112 × 100 × 30 мм. Сверху 6 pogo и 2 магнита, спереди ИК-маяк и пластина зарядки гусениц, сзади USB-C.');
 S.dock.children.forEach(function(c){var y=c.position.y,z=c.position.z;
 if(y===30.4)lab(c,'Pogo-контакт подставки','6 контактов: через них заряжается голова.');
 else if(y===30.3)lab(c,'Магнит','Держит голову на подставке.');
-else if(y===15&&z>50)lab(c,'ИК-маяк','По нему робот находит подставку.');
+else if(y===21&&z>50)lab(c,'ИК-маяк','По нему робот находит подставку.');
 else if(z<-50)lab(c,'Кабель USB-C','Питание подставки.');});
 var pd=S.partsD.children;lab(pd[0],'Плата USB-C','Вход питания подставки.');lab(pd[1],'Плата ИК-маяка','Мигает ИК-светодиодами, чтобы робот нашёл подставку.');
-lab(pd[2],'ИК-светодиод маяка','Светит вперёд, глазом не виден.');lab(pd[3],'ИК-светодиод маяка','Светит вперёд, глазом не виден.');lab(pd[4],'Провод питания','От USB-C к маяку и pogo.');
+lab(pd[2],'ИК-светодиод маяка','Светит вперёд, глазом не виден.');lab(pd[3],'ИК-светодиод маяка','Светит вперёд, глазом не виден.');lab(pd[4],'Провод питания','От USB-C к маяку и pogo.');lab(pd[5],'Провод 5 В','От USB-C к контактам пластины.');
+lab(S.dkPlate,'Пластина зарядки','Выступает на 12 мм между гусеницами. Робот подъезжает носом по ИК-маяку и упирается в неё контактами шасси.');
+S.dkPins.forEach(function(c){lab(c,'Пружинный контакт','5 В на контакты зарядки шасси. x = ±10, высота 11 мм.');});
 lab(S.spider,'Корпус паучка','112 × 112 × 28 мм, днище на высоте 16 мм.');
 S.legs.forEach(function(L){lab(L.g,'Нога паучка, '+L.name,'Изогнутое бедро и голень с резиновым наконечником. Серво бедра в корпусе, серво колена внутри ноги.');});
 var PG={};PG[S.partsH.uuid]=PG[S.partsC.uuid]=PG[S.partsS.uuid]=PG[S.partsD.uuid]=1;
