@@ -43,6 +43,7 @@ nav.top a.on{color:var(--ink);background:var(--soft)}
 .seg button{padding:8px 12px;border:0;border-right:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
 .seg button:last-child{border-right:0}
 .seg button.on{background:var(--ink);color:#fff}
+.dock button:disabled{opacity:.4;cursor:default}
 #vmove,#vdance{padding:8px 14px;border:1px solid var(--ink);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
 #vmove.on,#vdance.on{background:var(--accent);border-color:var(--accent);color:#fff}
 #pick{position:absolute;z-index:3;left:20px;top:84px;width:300px;max-width:calc(100% - 40px);background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:10px 36px 10px 12px;font-size:13px;line-height:1.45}
@@ -109,6 +110,7 @@ summary{cursor:pointer;font-weight:600;padding:8px 0;font-size:15px}
 details[open] summary{border-bottom:1px solid var(--line);margin-bottom:8px}
 ul.n{margin:0;padding:0 0 12px 18px;font-size:14px;color:#33363c}
 ul.n li{margin:4px 0}
+.tbl.bud td.m{white-space:nowrap!important;overflow-wrap:normal!important}.tbl.bud small{display:block;font-size:11px;color:var(--muted)}
 .tw{overflow-x:auto;padding-bottom:8px}
 table.parts{border-collapse:collapse;width:100%;min-width:520px}
 table.parts th{font:500 12px var(--mono);text-align:left;color:var(--muted);padding:4px 6px}
@@ -158,6 +160,7 @@ h2{font-size:22px}section{padding:48px 0 0}
 </div>
 <div class="dock">
 <div class="seg"><button class="b bd on" data-b="tr">Гусеницы</button><button class="b bd" data-b="dk">Подставка</button><button class="b bd" data-b="sp">Паучок</button></div>
+<div class="seg" id="solo"><button class="b sv on" data-v="all">Весь робот</button><button class="b sv" data-v="head">Голова</button><button class="b sv" data-v="body">Тело</button></div>
 <div class="seg" id="mode"><button class="on" data-mode="design">Дизайн</button><button data-mode="inner">Начинка</button></div>
 <button class="b" id="vmove">▶ Движение</button>
 <button class="b" id="vdance">♪ Танец</button>
@@ -172,7 +175,7 @@ h2{font-size:22px}section{padding:48px 0 0}
 <main class="doc">
 <section id="moduli">
 <h2>Модули</h2>
-<p class="sub">Голова — мозг и лицо робота. Она садится на магнитный разъём одного из трёх тел. Все размеры в мм: X — ширина, Y — высота, Z — глубина.</p>
+<p class="sub">Голова — мозг и лицо робота. Она садится выемкой в дне на выступ-ключ одного из трёх тел и держится 4 магнитами. Все размеры в мм: X — ширина, Y — высота, Z — глубина.</p>
 <div class="mod">
 <div><h3>Голова</h3><p class="role">Мозг и лицо робота. Работает с любым телом.</p>
 <dl class="kv"><div><dt>Корпус</dt><dd>112 × 96 × 80</dd></div><div><dt>Стенка</dt><dd>2,4</dd></div><div><dt>Скругление рёбер</dt><dd>8</dd></div><div><dt>Ушки</dt><dd>длина 55</dd></div></dl></div>
@@ -188,13 +191,13 @@ h2{font-size:22px}section{padding:48px 0 0}
 <li><b>×2</b><span>Серво SG90 для ушек</span><em>сзади, ось назад</em></li>
 <li><b>×3</b><span>ИК-приёмник VS1838B, голый</span><em>спереди внизу</em></li>
 <li><b>×1</b><span>Сенсор касания TTP223, модуль</span><em>макушка</em></li>
-<li><b>×1</b><span>Разъём 6 pogo + магнит</span><em>дно</em></li>
+<li><b>×1</b><span>Выемка-ключ: 6 pogo, гнёзда штырей, 4 магнита 8 × 3</span><em>дно, 36,4 × 30,4 × 4,2</em></li>
 </ul>
 </div>
 
 <div class="mod">
 <div><h3>Гусеницы</h3><p class="role">Основное тело: ездит, объезжает препятствия, сам едет на зарядку.</p>
-<dl class="kv"><div><dt>Шасси</dt><dd>70 × 96 × 36</dd></div><div><dt>Гусеница</dt><dd>110 × 38 × 20</dd></div><div><dt>Лента</dt><dd>44 звена</dd></div><div><dt>Всего с головой</dt><dd>112 × 110 × 157</dd></div></dl>
+<dl class="kv"><div><dt>Шасси</dt><dd>70 × 96 × 36</dd></div><div><dt>Гусеница</dt><dd>110 × 38 × 20</dd></div><div><dt>Лента</dt><dd>44 звена</dd></div><div><dt>Всего с головой</dt><dd>112 × 110 × 155</dd></div></dl>
 <button class="btn show3d" data-show="tr">Показать в 3D</button></div>
 <ul class="plist">
 <li><b>×1</b><span>ESP32-C3 SuperMini 22,5 × 18, без штырьков</span><em>плашмя на высоте 20, USB-C назад</em></li>
@@ -204,18 +207,18 @@ h2{font-size:22px}section{padding:48px 0 0}
 <li><b>×4</b><span>Датчик края TCRT5000, голый</span><em>углы дна, смотрят вниз с 6,4</em></li>
 <li><b>×1</b><span>Гироскоп MPU6050, модуль GY-521</span><em>в дне</em></li>
 <li><b>×2</b><span>Контакт зарядки</span><em>спереди, x = ±10, к пластине подставки</em></li>
-<li><b>×1</b><span>Разъём 6 pogo</span><em>крыша</em></li>
+<li><b>×1</b><span>Выступ-ключ: 6 pogo, штыри Ø6 и Ø4, 4 магнита 8 × 3</span><em>крыша, 36 × 30 × 4</em></li>
 <li><b>×2</b><span>Звёздочка, натяжное колесо, 2 катка</span><em>на каждую гусеницу, печать</em></li>
 </ul>
 </div>
 
 <div class="mod">
 <div><h3>Подставка</h3><p class="role">Зарядка и «дом». На ней робот работает как часы.</p>
-<dl class="kv"><div><dt>Корпус</dt><dd>112 × 100 × 30</dd></div><div><dt>Пластина спереди</dt><dd>+12</dd></div><div><dt>Всего с головой</dt><dd>112 × 117 × 147</dd></div></dl>
+<dl class="kv"><div><dt>Корпус</dt><dd>112 × 100 × 30</dd></div><div><dt>Пластина спереди</dt><dd>+12</dd></div><div><dt>Всего с головой</dt><dd>112 × 117 × 145</dd></div></dl>
 <button class="btn show3d" data-show="dk">Показать в 3D</button></div>
 <ul class="plist">
 <li><b>×1</b><span>Резиновый коврик сверху</span><em>98 × 86</em></li>
-<li><b>×1</b><span>6 pogo + 2 магнита</span><em>под разъём головы</em></li>
+<li><b>×1</b><span>Выступ-ключ: 6 pogo, штыри Ø6 и Ø4, 4 магнита 8 × 3</span><em>сверху, под голову</em></li>
 <li><b>×2</b><span>ИК-светодиод (маяк)</span><em>спереди, на высоте 21</em></li>
 <li><b>×1</b><span>Пластина с 2 пружинными контактами</span><em>спереди внизу, для гусениц</em></li>
 <li><b>×1</b><span>Плата USB-C</span><em>сзади</em></li>
@@ -224,7 +227,7 @@ h2{font-size:22px}section{padding:48px 0 0}
 
 <div class="mod">
 <div><h3>Паучок</h3><p class="role">Шагающее тело. Колени выше корпуса, поэтому сидит низко.</p>
-<dl class="kv"><div><dt>Корпус</dt><dd>112 × 112 × 28</dd></div><div><dt>Днище над полом</dt><dd>16</dd></div><div><dt>Скругление углов</dt><dd>R22</dd></div><div><dt>Всего с головой</dt><dd>234 × 187 × 161</dd></div></dl>
+<dl class="kv"><div><dt>Корпус</dt><dd>112 × 112 × 28</dd></div><div><dt>Днище над полом</dt><dd>16</dd></div><div><dt>Скругление углов</dt><dd>R22</dd></div><div><dt>Всего с головой</dt><dd>234 × 187 × 159</dd></div></dl>
 <button class="btn show3d" data-show="sp">Показать в 3D</button></div>
 <ul class="plist">
 <li><b>×6</b><span>Серво MG90S в корпусе, вал вниз</span><em>поворот ноги вперёд-назад</em></li>
@@ -232,7 +235,7 @@ h2{font-size:22px}section{padding:48px 0 0}
 <li><b>×1</b><span>Драйвер серво PCA9685, без штырьков</span><em>провода серво паять</em></li>
 <li><b>×1</b><span>Li-Po 2S 7,4 В ≈ 800 мА·ч</span><em>на дне, балансный разъём — в щель в днище</em></li>
 <li><b>×1</b><span>Понижайка UBEC 5 В 5 А</span><em>спереди на дне</em></li>
-<li><b>×1</b><span>Разъём 6 pogo</span><em>крыша</em></li>
+<li><b>×1</b><span>Выступ-ключ: 6 pogo, штыри Ø6 и Ø4, 4 магнита 8 × 3</span><em>крыша, 36 × 30 × 4</em></li>
 <li><b>×6</b><span>Бедро + голень + резиновый наконечник</span><em>печать, цельные</em></li>
 </ul>
 </div>
@@ -240,7 +243,7 @@ h2{font-size:22px}section{padding:48px 0 0}
 
 <section id="elektrika">
 <h2>Электрика</h2>
-<p class="sub">Голова — главная. Тела подключаются к ней через 6 pogo-контактов и общаются по I2C.</p>
+<p class="sub">Голова — главная. Тела подключаются к ней через 6 pogo-контактов и общаются по I2C. Контакты стоят на выступе-ключе: штыри разного диаметра не дают поставить голову задом наперёд.</p>
 <div class="blk"><h3>Разъём голова ↔ тело <span class="tag">раскладка — предложение</span></h3>
 <p class="sub">Заняты 5 контактов, 1 в запасе. Порядок контактов нужно утвердить до печати.</p>
 <div class="pogo">
@@ -290,12 +293,52 @@ h2{font-size:22px}section{padding:48px 0 0}
 <tr><td>Голова</td><td>S3-CAM, экран, Li-Po, TP4056, buck-boost 3,3 В, звук, микрофон, 2 SG90, ИК, TTP223, pogo</td><td class="m">$36</td></tr>
 <tr><td>Гусеницы</td><td>2 × N20, DRV8833, 3 × VL53L0X, 4 × TCRT5000, MPU6050, pogo</td><td class="m">$22</td></tr>
 <tr><td>Контроллер шасси</td><td>ESP32-C3 SuperMini</td><td class="m">$3</td></tr>
-<tr><td>Расходники</td><td>пластик, провода, магниты, доставка</td><td class="m">$16</td></tr>
-<tr><td>Подставка</td><td>pogo, магниты, ИК-маяк, USB-C, пластина с 2 пружинными контактами</td><td class="m">340–440 грн</td></tr>
-<tr><td>Паучок</td><td>12 × MG90S, PCA9685, Li-Po 2S, UBEC, зарядка 2S с балансиром (B3AC)</td><td class="m">$50–55</td></tr>
+<tr><td>Расходники</td><td>пластик, провода, доставка, крепление головы: 8 магнитов 8 × 3 и 2 штыря</td><td class="m">$18</td></tr>
+<tr><td>Подставка</td><td>выступ-ключ (pogo, 4 магнита, 2 штыря), ИК-маяк, USB-C, пластина с 2 пружинными контактами</td><td class="m">380–480 грн</td></tr>
+<tr><td>Паучок</td><td>12 × MG90S, PCA9685, Li-Po 2S, UBEC, зарядка 2S с балансиром (B3AC), выступ-ключ (4 магнита, 2 штыря)</td><td class="m">$51–56</td></tr>
 </tbody></table>
-<div class="total"><span>Робот на гусеницах <b>≈ $77 ≈ 3 230 грн</b></span><span>С запасом 20% <b>≈ $92 ≈ 3 880 грн</b></span></div>
-<div class="total"><span>Всё вместе: + подставка и паучок <b>≈ $135–143 ≈ 5 670–5 980 грн</b></span><span>С запасом 20% <b>≈ $162–171 ≈ 6 810–7 180 грн</b></span></div>
+<div class="total"><span>Робот на гусеницах <b>≈ $79 ≈ 3 320 грн</b></span><span>С запасом 20% <b>≈ $95 ≈ 3 980 грн</b></span></div>
+<div class="total"><span>Всё вместе: + подставка и паучок <b>≈ $139–146 ≈ 5 840–6 150 грн</b></span><span>С запасом 20% <b>≈ $167–176 ≈ 7 010–7 380 грн</b></span></div>
+<div class="two" style="margin-top:40px">
+<div class="blk"><h3>Варианты бюджета <span class="tag">оценка</span></h3>
+<table class="tbl bud"><thead><tr><th>Вариант</th><th>≈ грн</th></tr></thead><tbody>
+<tr><td>Гусеницы + подставка, минимум: одной посылкой, печать своим пластиком, запас 10%</td><td class="m">3 500<small>≈ $83</small></td></tr>
+<tr><td>Гусеницы + подставка, запас 20%</td><td class="m">4 440–4 560<small>≈ $106–109</small></td></tr>
+<tr><td>Паучок отдельно (можно докупить потом), запас 20%</td><td class="m">2 570–2 820<small>≈ $61–67</small></td></tr>
+<tr><td>Всё сразу: гусеницы + подставка + паучок, запас 20%</td><td class="m">7 010–7 380<small>≈ $167–176</small></td></tr>
+</tbody></table>
+<p class="hint">Без запаса: гусеницы + подставка ≈ 3 700–3 800 грн, всё сразу ≈ 5 840–6 150 грн. Дешевле без потери функций не выйдет.</p></div>
+<div class="blk"><h3>Из чего цена паучка <span class="tag">оценка</span></h3>
+<table class="tbl"><tbody>
+<tr><td>Серво MG90S × 12</td><td class="m">≈ 1 180 грн</td></tr>
+<tr><td>Пластик на корпус и 6 ног, провода</td><td class="m">≈ 250–460 грн</td></tr>
+<tr><td>Li-Po 2S ≈ 800 мА·ч</td><td class="m">≈ 210 грн</td></tr>
+<tr><td>Зарядка 2S с балансиром B3AC</td><td class="m">≈ 210 грн</td></tr>
+<tr><td>Понижайка UBEC 5 В 5 А</td><td class="m">≈ 125 грн</td></tr>
+<tr><td>Драйвер серво PCA9685</td><td class="m">≈ 105 грн</td></tr>
+<tr><td>Выступ-ключ: 4 магнита, 2 штыря</td><td class="m">≈ 40 грн</td></tr>
+<tr><td><b>Паучок</b></td><td class="m"><b>≈ 2 140–2 350 грн</b></td></tr>
+</tbody></table>
+<p class="hint">Больше половины — 12 серво. SG90 вместо MG90S дешевле на ≈ 500 грн, но пластиковые шестерни под весом головы быстро сотрутся.</p></div>
+</div>
+
+<div class="blk" style="margin-top:24px"><h3>Паучок на конкурс? <span class="tag">совет</span></h3>
+<div class="two">
+<div><p class="sub" style="margin:0 0 6px"><b>За</b></p>
+<ul class="n" style="margin:0">
+<li>Показывает главную идею вживую: одна голова — разные тела.</li>
+<li>Ходьба «треногой» на 12 серво — сложная механика, это плюс за сложность.</li>
+</ul></div>
+<div><p class="sub" style="margin:0 0 6px"><b>Против</b></p>
+<ul class="n" style="margin:0">
+<li>+2 570–2 820 грн с запасом: бюджет почти вдвое больше.</li>
+<li>Больше всего пайки и настройки: 12 серво, походка, баланс. До финала (5–7 марта 2027) ≈ 3 месяца.</li>
+<li>Недоделанный паучок на защите — минус. Смену тела и так видно: голова ↔ гусеницы ↔ подставка.</li>
+</ul></div>
+</div>
+<p class="sub" style="margin:12px 0 0"><b>Совет:</b> на конкурс — гусеницы + подставка, полностью рабочие (≈ 3 500–4 560 грн). Паучок показать в 3D-модели как готовый проект следующего тела и собрать, если к началу февраля всё остальное работает.</p>
+</div>
+
 <div class="two" style="margin-top:40px">
 <div class="blk"><h3>Время работы <span class="tag">оценка</span></h3>
 <table class="tbl"><tbody>
@@ -333,6 +376,7 @@ h2{font-size:22px}section{padding:48px 0 0}
 <details><summary>Принятые размеры и решения</summary>
 <ul class="n">
 <li>Голова 112 × 96 × 80 мм, стенка 2,4 мм, скругление рёбер 8 мм (3D-печать). Внутри — экран, батарея, плата, камера, динамик, ушные серво.</li>
+<li>Крепление головы: на крыше каждого тела (гусеницы, подставка, паучок) выступ-ключ 36 × 30 × 4 мм, скругление R6, по центру z = 20. На нём 6 pogo-площадок, конусные стальные штыри Ø6 и Ø4 и 4 магнита 8 × 3 заподлицо. В дне головы такая же выемка 36,4 × 30,4 × 4,2 со штырьками pogo, гнёздами и 4 магнитами. Голова стоит на крыше без щели. Вбок её держат выступ и штыри, вверх — магниты (≈ 2 кг на отрыв, голова ≈ 0,25 кг). Задом наперёд не встаёт. Выемка обходит динамик и ИК-приёмники, разъём головы поднят на её потолок.</li>
 <li>Шасси 70 × 96 × 36 мм между двумя гусеницами по 20 мм. Моторы N20 стоят сзади, их валы идут прямо в ведущие звёздочки.</li>
 <li>В шасси свой контроллер ESP32-C3 SuperMini 22,5 × 18 мм (без штырьков, провода пайкой), лежит плашмя над драйвером и гироскопом, USB-C смотрит назад. Он крутит моторы, читает TCRT и держит XSHUT дальномеров, а дальномеры и гироскоп голова читает сама — все на одной шине I2C, C3 на ней ведомый (адрес 0x42). С головой — 5 контактов: питание, земля, SDA, SCL и 5 В зарядки. Спереди шасси 2 контакта зарядки: робот сам подъезжает носом по ИК-маяку и упирается ими в пластину подставки, а 5 В через диод идут на pogo №5 к зарядке головы TP4056. 1 pogo остаётся в запасе.</li>
 <li>Гусеница: длина 110 мм, высота 38 мм, ширина 20 мм. Ширина робота по гусеницам 110 мм.</li>
@@ -359,9 +403,9 @@ h2{font-size:22px}section{padding:48px 0 0}
 <li><div><b>Купить и обмерить</b><span>Каждую деталь — штангенциркулем, размеры вписать в раздел 06. Всё ✓ — можно печатать.</span></div></li>
 <li><div><b>Голова на столе</b><span>S3 + экран + звук + микрофон + серво ушек без корпуса. Прошить, проверить глаза и звук.</span></div></li>
 <li><div><b>Шасси на столе</b><span>C3 + DRV8833 + моторы, потом датчики. C3 прошить ведомым I2C (0x42) и проверить связь с S3 на макетке. Дальномеры: голова по очереди включает их через XSHUT и меняет адреса.</span></div></li>
-<li><div><b>Связь голова ↔ тело</b><span>Pogo + магнит. Проверить I2C через разъём и питание под нагрузкой моторов.</span></div></li>
+<li><div><b>Связь голова ↔ тело</b><span>Выступ-ключ + 4 магнита + pogo. Проверить: голова садится сама, не качается при резком повороте и шаге паучка, I2C через разъём, питание под нагрузкой моторов.</span></div></li>
 <li><div><b>Печать и сборка корпусов</b><span>Голова, шасси, гусеницы (44 звена × 2). Стенка 2,4 мм.</span></div></li>
-<li><div><b>Подставка</b><span>Pogo + магниты + ИК-маяк + пластина с контактами. Проверить заряд головы, поиск маяка и заезд гусениц носом на пластину.</span></div></li>
+<li><div><b>Подставка</b><span>Выступ-ключ + ИК-маяк + пластина с контактами. Проверить заряд головы, поиск маяка и заезд гусениц носом на пластину.</span></div></li>
 <li><div><b>Паучок</b><span>PCA9685 + 12 серво от своего 2S. Сначала одна нога, потом тренога. Заряжать 2S только балансной зарядкой, при выключенном паучке.</span></div></li>
 </ol>
 </section>
@@ -369,7 +413,8 @@ h2{font-size:22px}section{padding:48px 0 0}
 <section id="voprosy">
 <h2>Открытые вопросы</h2>
 <p class="sub">Решить до заказа деталей и печати.</p>
-<div class="q"><b>Раскладка pogo</b><span>Утвердить порядок 6 контактов и где питание — до печати разъёмов.</span></div>
+<div class="q"><b>Паучок — на конкурс или после</b><span>Решить до заказа деталей: см. «Варианты бюджета» и «Паучок на конкурс?» в разделе «Покупки». Без паучка ≈ 3 500–4 560 грн, с ним ≈ 7 010–7 380 грн.</span></div>
+<div class="q"><b>Раскладка pogo</b><span>Утвердить порядок 6 контактов и где питание — до печати разъёмов. Задом наперёд голову уже не поставить: это решают штыри-ключи разного диаметра.</span></div>
 <div class="q"><b>Реальные размеры деталей</b><span>Сейчас в модели типовые размеры с AliExpress. Модуль экрана с платой — 86 × 50, тогда голову придётся делать шире.</span></div>
 </section>
 </main>
@@ -379,7 +424,9 @@ var HEAD={W:112,D:96,H:80,T:2.4,R:24,B:8};
 var CH={W:70,D:96,H:36,Y0:4,T:2.4,R:8,B:2};
 var TRK={L:110,H:38,W:20};
 var EAR={L:55,W:16,PY:66,PX:33.6,PZ:-52};
-var HEAD_Y={tr:42,dk:32,sp:46};
+var HEAD_Y={tr:40,dk:30,sp:44}; // голова стоит на крыше тела без щели: выступ-ключ входит в выемку в её дне
+// Крепление головы: выступ-ключ на крыше тела W×D×H, скругление R, центр по Z; C — зазор выемки; магниты 8×3, штыри Ø6 и Ø4
+var MNT={W:36,D:30,H:4,R:6,Z:20,C:0.2};
 var SPB={W:112,D:112,H:28,Y0:16,T:2.4,R:22,B:3};
 var SPD={hipX:41.5,hipZ:33,yh:11.4,K:[40,40],tz:19,tipX:30,ang:40*Math.PI/180,S:22,lift:0.4,P:1.2};
 SPD.fx=SPD.K[0]+SPD.tipX;SPD.rho=Math.hypot(SPD.fx,SPD.tz);
@@ -397,7 +444,7 @@ var PARTS=[
 {g:'h',id:'tp',name:'Зарядка TP4056 USB-C',s:[28,4,17],c:[0,8,-36],col:0x2a5db0},
 {g:'h',id:'reg',name:'Стабилизатор 3,3 В buck-boost TPS63020',s:[18,4,14],c:[-30,5,-14],col:0x1d6b45},
 {g:'h',id:'tch',name:'Сенсор касания TTP223 (модуль)',s:[15,3,11],c:[0,73.5,10],col:0xb08a2a},
-{g:'h',id:'pgh',name:'Разъём головы (6 pogo)',s:[22,4,8],c:[0,4.4,30],col:0xc9a227},
+{g:'h',id:'pgh',name:'Разъём головы (6 pogo)',s:[22,4,8],c:[0,8.6,30],col:0xc9a227},
 {g:'h',id:'ir1',name:'ИК-приёмник VS1838B лев.',s:[6.5,7.5,5.5],c:[-33,8.25,40.75],col:0x111111},
 {g:'h',id:'ir2',name:'ИК-приёмник VS1838B центр',s:[6.5,7.5,5.5],c:[0,8.25,40.75],col:0x111111},
 {g:'h',id:'ir3',name:'ИК-приёмник VS1838B прав.',s:[6.5,7.5,5.5],c:[33,8.25,40.75],col:0x111111},
@@ -436,6 +483,8 @@ if(d2>0||dy>0)return Math.hypot(Math.max(d2,0),Math.max(dy,0));
 return Math.max(d2,dy);}
 function bx(p){return {x0:p.c[0]-p.s[0]/2,x1:p.c[0]+p.s[0]/2,y0:p.c[1]-p.s[1]/2,y1:p.c[1]+p.s[1]/2,z0:p.c[2]-p.s[2]/2,z1:p.c[2]+p.s[2]/2};}
 function ov(a,b,e){return (a.x1-b.x0>e)&&(b.x1-a.x0>e)&&(a.y1-b.y0>e)&&(b.y1-a.y0>e)&&(a.z1-b.z0>e)&&(b.z1-a.z0>e);}
+// Препятствия внутри корпусов: выемка крепления в дне головы (с её стенкой 2,4) — детали не должны в неё заходить
+var OBST=[{g:'h',name:'Выемка крепления в дне головы',s:[MNT.W+2*MNT.C+2*HEAD.T,MNT.H+MNT.C,MNT.D+2*MNT.C+2*HEAD.T],c:[0,HEAD.T+(MNT.H+MNT.C)/2,MNT.Z]}];
 function checkAll(){
 var out=[];
 PARTS.forEach(function(p){
@@ -444,6 +493,7 @@ var b=bx(p),Q=cav(p.g),probs=[],e=0.001,worst=-1e9;
 if(worst>Q.k+e)probs.push('упирается в стенку корпуса (вылезает на '+(Math.round((worst-Q.k)*10)/10)+' мм)');
 var hit=[];
 PARTS.forEach(function(q){if(q!==p&&q.g===p.g&&ov(b,bx(q),0.05))hit.push(q.name);});
+OBST.forEach(function(o){if(o.g===p.g&&ov(b,bx(o),0.05))hit.push(o.name);});
 if(hit.length)probs.push('пересекается: '+hit.join(', '));
 out.push({p:p,probs:probs});
 });
@@ -487,6 +537,28 @@ function flat(shape,m){return new THREE.Mesh(new THREE.ShapeGeometry(shape,14),m
 function shellExt(w,d,h,r,b,m){var g=new THREE.ExtrudeGeometry(rr(w-2*b,d-2*b,r-b),{depth:h-2*b,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:8,curveSegments:24});g.translate(0,0,-(h-2*b)/2);g.rotateX(-Math.PI/2);g.translate(0,h/2,0);var me=new THREE.Mesh(g,m);me.castShadow=true;me.receiveShadow=true;return me;}
 function seg(a,b,rad,m){var d=new THREE.Vector3().subVectors(b,a),len=d.length();var me=new THREE.Mesh(new THREE.CylinderGeometry(rad,rad,len,16),m);me.position.copy(a).add(b).multiplyScalar(0.5);me.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize());me.castShadow=true;return me;}
 var S={scene:scene,M:M,legs:[]};
+S.mntL=[];
+// Выступ-ключ на крыше тела: 6 pogo спереди, 2 конусных штыря разного диаметра (ключ), 4 магнита 8×3 заподлицо
+function mountBoss(par,y0){var g=new THREE.Group();g.position.set(0,y0,MNT.Z);par.add(g);
+g.add(shellExt(MNT.W,MNT.D,MNT.H,MNT.R,1,M.shell));
+for(var k=0;k<6;k++){var pd=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,0.6,14),M.gold);pd.position.set(-10+k*4,MNT.H+0.2,10);g.add(pd);S.mntL.push([pd,'Pogo-площадка','6 контактов: питание, земля, SDA, SCL, 5 В заряд, запас. Подпружиненные штырьки головы прижимаются к ним.']);}
+[[-10,3],[1,2]].forEach(function(q){var pin=new THREE.Mesh(new THREE.CylinderGeometry(q[1]*0.5,q[1],4,20),M.metal);pin.position.set(0,MNT.H+2,q[0]);g.add(pin);
+S.mntL.push([pin,'Штырь-ключ Ø'+(q[1]*2),'Конусный стальной штырь. Штыри разного диаметра — голову нельзя поставить задом наперёд, вбок она не сдвинется.']);});
+[-13,13].forEach(function(x){[-10,1].forEach(function(z){var mg=new THREE.Mesh(new THREE.CylinderGeometry(4,4,0.5,24),M.metal);mg.position.set(x,MNT.H+0.05,z);g.add(mg);
+S.mntL.push([mg,'Магнит 8 × 3','Неодимовый магнит заподлицо. 4 магнита тела + 4 в голове держат голову ≈ 2 кг на отрыв (голова ≈ 0,25 кг).']);});});
+S.mntL.push([g,'Выступ-ключ',MNT.W+' × '+MNT.D+' × '+MNT.H+' мм на крыше тела. Входит в выемку в дне головы: голова стоит без щели и не съезжает.']);return g;}
+// Выемка в дне головы: маска трафарета вырезает дно корпуса, внутри — стенки, потолок, штырьки pogo, гнёзда штырей и магниты
+function mountRecess(){var g=new THREE.Group();g.position.set(0,0,MNT.Z);headG.add(g);
+var W=MNT.W+2*MNT.C,D=MNT.D+2*MNT.C,H=MNT.H+MNT.C;
+var mm=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});mm.stencilWrite=true;mm.stencilRef=1;mm.stencilFunc=THREE.AlwaysStencilFunc;mm.stencilZPass=THREE.ReplaceStencilOp;
+var mk=flat(rr(W,D,MNT.R),mm);mk.rotation.x=Math.PI/2;mk.position.y=-0.02;mk.renderOrder=-1;g.add(mk);
+var rm=M.shell.clone();rm.side=THREE.BackSide;M.recess=rm;var hide=new THREE.MeshBasicMaterial({visible:false});
+var wg=new THREE.ExtrudeGeometry(rr(W,D,MNT.R),{depth:H,bevelEnabled:false,curveSegments:16});wg.rotateX(-Math.PI/2);g.add(new THREE.Mesh(wg,[hide,rm]));
+var rf=rm.clone();rf.side=THREE.FrontSide;M.recessF=rf;var ce=flat(rr(W,D,MNT.R),rf);ce.rotation.x=Math.PI/2;ce.position.y=H;g.add(ce);
+for(var k=0;k<6;k++){var tp=new THREE.Mesh(new THREE.CylinderGeometry(0.9,0.9,1.4,12),M.gold);tp.position.set(-10+k*4,H-0.7,10);g.add(tp);}
+[[-10,3.2],[1,2.2]].forEach(function(q){var hl=new THREE.Mesh(new THREE.CircleGeometry(q[1],20),new THREE.MeshBasicMaterial({color:C(0x0a0a0c)}));hl.rotation.x=Math.PI/2;hl.position.set(0,H-0.03,q[0]);g.add(hl);});
+[-13,13].forEach(function(x){[-10,1].forEach(function(z){var mg=new THREE.Mesh(new THREE.CylinderGeometry(4,4,0.5,24),M.metal);mg.position.set(x,H-0.25,z);g.add(mg);});});
+S.mntL.push([g,'Выемка в дне головы','36,4 × 30,4 × 4,2 мм. Внутри штырьки pogo, гнёзда штырей Ø6 и Ø4 и 4 магнита. Садится на выступ-ключ любого тела.']);return g;}
 var edgeGeo=new THREE.EdgesGeometry(new THREE.BoxGeometry(1,1,1));
 function mkPart(p){
 var m=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:C(p.col),roughness:0.6,metalness:0.1}));
@@ -511,6 +583,8 @@ var e=ext(rr(EAR.W-2,EAR.L-2,7),4,1,M.dark);e.position.set(0,EAR.L/2-6,0);g.add(
 var i=flat(rr(7,EAR.L-16,3.5),M.orange);i.position.set(0,EAR.L/2-6,2.2);g.add(i);
 headG.add(g);return g;}
 S.earL=makeEar(-1);S.earR=makeEar(1);
+mountRecess();
+M.shell.stencilWrite=true;M.shell.stencilRef=1;M.shell.stencilFunc=THREE.NotEqualStencilFunc;M.shell.stencilZPass=THREE.KeepStencilOp;
 S.partsH=new THREE.Group();headG.add(S.partsH);
 var body=new THREE.Group();scene.add(body);S.body=body;
 var cs=shellExt(CH.W,CH.D,CH.H,CH.R,CH.B,M.shell);cs.position.y=CH.Y0;body.add(cs);
@@ -555,13 +629,13 @@ S.animTracks=function(odo){for(var k=0;k<S.tracks.length;k++){var T=S.tracks[k];
 for(var i=0;i<T.links.length;i++){var p=trackAt(i*pitch+odo);T.links[i].position.set(0,p.y,p.z);T.links[i].rotation.x=p.a;}
 for(var j=0;j<T.wheels.length;j++){T.wheels[j].g.rotation.x=odo/T.wheels[j].r;}}};
 S.animTracks(0);
+mountBoss(body,CH.Y0+CH.H);
 S.partsC=new THREE.Group();body.add(S.partsC);
-// ---------- Подставка-зарядка: коврик, 6 pogo + 2 магнита сверху, ИК-маяк спереди, USB-C сзади
+// ---------- Подставка-зарядка: коврик, выступ-ключ (6 pogo, 2 штыря, 4 магнита) сверху, ИК-маяк спереди, USB-C сзади
 var dock=new THREE.Group();dock.visible=false;scene.add(dock);S.dock=dock;
 dock.add(shellExt(112,100,30,14,4,M.shell));
 var mat=flat(rr(98,86,10),M.rubber);mat.rotation.x=-Math.PI/2;mat.position.set(0,30.06,-3);dock.add(mat);
-for(var k=0;k<6;k++){var pd=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,0.8,14),M.gold);pd.position.set(-10+k*4,30.4,30);dock.add(pd);}
-[-20,20].forEach(function(x){var mg=new THREE.Mesh(new THREE.CylinderGeometry(4,4,0.6,24),M.metal);mg.position.set(x,30.3,30);dock.add(mg);});
+mountBoss(dock,30);
 var ir=flat(rr(40,6,3),M.orange);ir.position.set(0,21,50.1);dock.add(ir);
 // пластина зарядки гусениц: выступает вперёд между гусеницами, 2 пружинных контакта x ±10 на высоте 11 (как у шасси)
 var dkp=ext(rr(38,15,3),10,1,M.shell);dkp.position.set(0,8.5,55);dock.add(dkp);S.dkPlate=dkp;S.dkPins=[];
@@ -579,7 +653,7 @@ S.partsD.add(seg(new THREE.Vector3(4,5,-34),new THREE.Vector3(4,9,48),0.8,M.dark
 // ---------- Паучок: 6 ног, на каждой 2 серво MG90S (в корпусе — поворот вперёд/назад, в колене — подъём). Колени выше корпуса, корпус низко.
 var spider=new THREE.Group();spider.visible=false;scene.add(spider);S.spider=spider;
 var sb=shellExt(SPB.W,SPB.D,SPB.H,SPB.R,SPB.B,M.shell);sb.position.y=SPB.Y0;spider.add(sb);
-for(var k3=0;k3<6;k3++){var pd2=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,0.8,14),M.gold);pd2.position.set(-10+k3*4,SPB.Y0+SPB.H+0.2,30);spider.add(pd2);}
+mountBoss(spider,SPB.Y0+SPB.H);
 S.partsS=new THREE.Group();spider.add(S.partsS);
 function makeServo(){var g=new THREE.Group();
 box(g,22.8,22.7,12.2,-5.5,-11.35,0,M.servo);
@@ -643,6 +717,7 @@ function $(id){return document.getElementById(id);}
 var mode='tr';
 var moving=false,odo=0,gt=0,lastT=0,motionTxt='';
 var dancing=false,dz=0,sel=null,selBox=null,selMat=null;
+var solo='all',D0=470; // осмотр по частям: all — весь робот, head — только голова, body — только тело
 var S=null;
 try{
 var W=view.clientWidth||360,H=view.clientHeight||420;
@@ -684,7 +759,7 @@ var ptrs={},lastPinch=0;
 var cv=rend.domElement;cv.style.touchAction='none';
 cv.addEventListener('pointerdown',function(e){ptrs[e.pointerId]={x:e.clientX,y:e.clientY};auto=false;try{cv.setPointerCapture(e.pointerId);}catch(x){}lastPinch=0;});
 cv.addEventListener('pointermove',function(e){var p=ptrs[e.pointerId];if(!p)return;var ids=Object.keys(ptrs);
-if(ids.length===1){az-=(e.clientX-p.x)*0.008;el=Math.max(0.02,Math.min(1.4,el+(e.clientY-p.y)*0.006));p.x=e.clientX;p.y=e.clientY;}
+if(ids.length===1){az-=(e.clientX-p.x)*0.008;el=Math.max(solo==='head'?-0.9:0.02,Math.min(1.4,el+(e.clientY-p.y)*0.006));p.x=e.clientX;p.y=e.clientY;}
 else if(ids.length>=2){p.x=e.clientX;p.y=e.clientY;var a=ptrs[ids[0]],b=ptrs[ids[1]];var d=Math.hypot(a.x-b.x,a.y-b.y);if(lastPinch){dist=Math.max(160,Math.min(1000,dist*lastPinch/d));}lastPinch=d;}});
 function up(e){delete ptrs[e.pointerId];lastPinch=0;}
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
@@ -726,11 +801,12 @@ S.body.visible?'Танец: ушки машут, глаза пляшут на э
 'Танец на подставке: ушки машут, глаза пляшут на экране. Робот стоит на месте.';}
 else if(S.spider.visible){if(moving){gt+=dt;odo+=dt*S.speedSp;}var sw=S.gait(gt,moving);if(moving)info='Паучок ходит «треногой»: три ноги в воздухе (оранжевые кончики), три стоят на столе, поэтому он не падает. Сейчас в воздухе: '+(sw||'—')+'. Серво в корпусе поворачивает ногу вперёд-назад, серво в колене поднимает и опускает голень.';}
 else if(S.body.visible){if(moving){odo+=dt*40;}S.animTracks(odo);if(moving)info='Моторы N20 крутят задние звёздочки, лента бежит по каткам и толкает робота вперёд. Поворот: моторы крутятся с разной скоростью.';}
-else if(moving){info='Подставка стоит на месте: голова садится сверху на 6 pogo-контактов и 2 магнита и заряжается.';}
+else if(moving){info='Подставка стоит на месте: голова садится выемкой на выступ-ключ (6 pogo, 4 магнита) и заряжается.';}
 grid.position.z=-(odo%10);
 if(info!==motionTxt){motionTxt=info;$('motion').textContent=info;}
-if(!dancing&&(S.spider.position.y!==0||S.spider.position.z!==0)){S.spider.position.set(0,0,0);S.headG.position.z=0;if(mode==='sp')S.headG.position.y=HEAD_Y.sp;}
+if(!dancing&&(S.spider.position.y!==0||S.spider.position.z!==0)){S.spider.position.set(0,0,0);S.headG.position.z=0;if(mode==='sp'&&solo!=='head')S.headG.position.y=HEAD_Y.sp;}
 if(auto){az+=0.003;}
+grid.visible=($('gridc').checked&&el>=0);
 if(sel&&!shown(sel.o))select(null);
 if(selBox)selBox.update();
 place();rend.render(scene,cam);requestAnimationFrame(tick);}
@@ -865,7 +941,7 @@ mic:'Цифровой микрофон I2S: слово-активатор и г�
 tp:'Заряжает Li-Po от USB-C током 1 А, ≈ 2–2,5 ч.',
 reg:'Делает ровные 3,3 В из Li-Po 3,0–4,2 В, чтобы голова не перезагружалась при разряде.',
 tch:'Сенсор касания на макушке: робот чувствует, когда его гладят.',
-pgh:'6 подпружиненных контактов + магнит: питание, земля и I2C к телу, №5 — 5 В для зарядки.',
+pgh:'6 подпружиненных штырьков в потолке выемки: питание, земля и I2C к телу, №5 — 5 В для зарядки. Прижимаются к площадкам на выступе-ключе тела.',
 ir:'ИК-приёмник: ловит маяк подставки и пульт. Их три — чтобы знать, с какой стороны сигнал.',
 mt:'Мотор-редуктор: вал входит прямо в ведущую звёздочку гусеницы.',
 drv:'Драйвер двух моторов: задаёт скорость и направление.',
@@ -873,13 +949,13 @@ c3:'Контроллер шасси, ведомый I2C (0x42): крутит м�
 mpu:'Гироскоп и акселерометр: знает наклон, удары и повороты.',
 tf:'Лазерный дальномер до 2 м: видит препятствия спереди.',
 tc:'ИК-датчик снизу: видит край стола и линию на полу.',
-pgc:'Разъём на крыше шасси: сюда садится голова.',
+pgc:'Плата pogo под выступом-ключом шасси: площадки выходят на его верх, сюда садится голова.',
 ch:'Контакт зарядки спереди шасси: упирается в пластину подставки, 5 В идут на pogo №5 к зарядке головы.',
 sh:'Серво бедра: поворачивает ногу вперёд-назад.',
 pca:'Плата на 16 каналов: управляет 12 серво ног по командам головы (I2C).',
 sbat:'Аккумулятор паучка 7,4 В для серво. Заряжается внешней зарядкой 2S с балансиром через разъём в днище.',
 ubec:'Понижает 7,4 В до 5 В для серво, ток до 5 А.',
-pgs:'Разъём на крыше паучка: сюда садится голова.'};
+pgs:'Плата pogo под выступом-ключом паучка: площадки выходят на его верх, сюда садится голова.'};
 function lab(o,n,d){if(o)o.userData.info={n:n,d:d};}
 PARTS.forEach(function(p){if(p.mesh)p.mesh.userData.info={n:p.name,d:DESC[p.id]||DESC[p.id.replace(/\d+$/,'')]||DESC[p.id.slice(0,2)]||'',part:p};});
 lab(S.headG,'Голова','Корпус 112 × 96 × 80 мм, стенка 2,4. Мозг и лицо робота, садится на любое тело.');
@@ -894,7 +970,7 @@ S.body.children.forEach(function(c){var x=c.position.x,y=c.position.y,z=c.positi
 if(c.type==='Group'&&Math.abs(Math.abs(x)-(CH.W/2+TRK.W/2))<0.01)lab(c,'Гусеница','110 × 38 × 20 мм, лента из 44 звеньев. Ведущая звёздочка сзади на валу N20.');
 else if(y===24&&z>CH.D/2)lab(c,'Окно дальномеров','За ним 3 дальномера VL53L0X — видят препятствия.');
 else if(y===11&&z>CH.D/2)lab(c,'Контакт зарядки','Спереди шасси, x = ±10.');});
-lab(S.dock,'Подставка','112 × 100 × 30 мм. Сверху 6 pogo и 2 магнита, спереди ИК-маяк и пластина зарядки гусениц, сзади USB-C.');
+lab(S.dock,'Подставка','112 × 100 × 30 мм. Сверху выступ-ключ: 6 pogo, 2 штыря, 4 магнита; спереди ИК-маяк и пластина зарядки гусениц, сзади USB-C.');
 S.dock.children.forEach(function(c){var y=c.position.y,z=c.position.z;
 if(y===30.4)lab(c,'Pogo-контакт подставки','6 контактов: через них заряжается голова.');
 else if(y===30.3)lab(c,'Магнит','Держит голову на подставке.');
@@ -905,6 +981,7 @@ lab(pd[2],'ИК-светодиод маяка','Светит вперёд, гл�
 lab(S.dkPlate,'Пластина зарядки','Выступает на 12 мм между гусеницами. Робот подъезжает носом по ИК-маяку и упирается в неё контактами шасси.');
 S.dkPins.forEach(function(c){lab(c,'Пружинный контакт','5 В на контакты зарядки шасси. x = ±10, высота 11 мм.');});
 lab(S.spider,'Корпус паучка','112 × 112 × 28 мм, днище на высоте 16 мм.');
+S.mntL.forEach(function(a){lab(a[0],a[1],a[2]);});
 S.legs.forEach(function(L){lab(L.g,'Нога паучка, '+L.name,'Изогнутое бедро и голень с резиновым наконечником. Серво бедра в корпусе, серво колена внутри ноги.');});
 var PG={};PG[S.partsH.uuid]=PG[S.partsC.uuid]=PG[S.partsS.uuid]=PG[S.partsD.uuid]=1;
 function shown(o){while(o){if(!o.visible&&!PG[o.uuid])return false;o=o.parent;}return true;}
@@ -930,22 +1007,36 @@ var down=null;
 cv.addEventListener('pointerdown',function(e){down={x:e.clientX,y:e.clientY,n:Object.keys(ptrs).length};});
 cv.addEventListener('pointerup',function(e){if(!down)return;var ok=down.n===1&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<6;down=null;if(ok)pickAt(e.clientX,e.clientY);});
 $('pickx').onclick=function(){select(null);};
-window.__resetDance=function(){S.headG.rotation.set(0,0,0);S.headG.position.y=HEAD_Y[mode];S.body.rotation.y=0;S.spider.rotation.y=0;S.spider.position.set(0,0,0);S.headG.position.z=0;S.eyeL.position.x=-15.5;S.eyeR.position.x=15.5;};
-window.__reset=function(){az=0.65;el=0.32;dist=470;auto=true;};
-window.__front=function(){az=0;el=0.05;dist=470;auto=false;};
-window.__side=function(){az=Math.PI/2;el=0.05;dist=470;auto=false;};
-window.__top=function(){az=0;el=1.4;dist=470;auto=false;};
+window.__resetDance=function(){S.headG.rotation.set(0,0,0);S.headG.position.y=(solo==='head'?0:HEAD_Y[mode]);S.body.rotation.y=0;S.spider.rotation.y=0;S.spider.position.set(0,0,0);S.headG.position.z=0;S.eyeL.position.x=-15.5;S.eyeR.position.x=15.5;};
+window.__reset=function(){az=0.65;el=0.32;dist=D0;auto=true;};
+window.__front=function(){az=0;el=0.05;dist=D0;auto=false;};
+window.__side=function(){az=Math.PI/2;el=0.05;dist=D0;auto=false;};
+window.__top=function(){az=0;el=1.4;dist=D0;auto=false;};
 }catch(err){view.innerHTML='<div style="padding:16px;font-size:14px">3D не запустился в этом браузере. Попробуй Chrome.</div>';}
 
 function setActive(sel,el){var l=document.querySelectorAll(sel);for(var i=0;i<l.length;i++){l[i].className=l[i].className.replace(' on','')+(l[i]===el?' on':'');}}
-function setBody(t){mode=t;if(S)S.setBody(t);var d=bodyDims(t);$('dims').textContent='Ш '+d[0]+' × Д '+d[1]+' × В '+d[2]+' мм';
-var names={tr:'на гусеницах',dk:'на подставке',sp:'на паучке (6 ног)'};$('dimsnote').textContent=names[t];
+function setBody(t){mode=t;if(S){S.setBody(t);applySolo(solo!=='all');}updDims();
 var ch=(t==='tr');var tc=document.querySelectorAll('.grp-c');for(var i=0;i<tc.length;i++){tc[i].style.opacity=ch?'1':'0.45';}
 var ts=document.querySelectorAll('.grp-s');for(var i2=0;i2<ts.length;i2++){ts[i2].style.opacity=(t==='sp')?'1':'0.45';}}
+function updDims(){var d,n,t=mode;
+if(solo==='head'){d=[HEAD.W,Math.round(HEAD.D/2+Math.abs(EAR.PZ)+3),EAR.PY+EAR.L-6];n='голова отдельно';}
+else if(solo==='body'){n={tr:'шасси на гусеницах без головы',dk:'подставка без головы',sp:'паучок без головы'}[t];
+ if(t==='dk')d=[112,50+62,30+MNT.H];else if(t==='tr')d=[CH.W+2*TRK.W,TRK.L,Math.max(TRK.H,CH.Y0+CH.H+MNT.H)];
+ else{d=bodyDims('sp');if(S){var sz=new THREE.Box3().setFromObject(S.spider).getSize(new THREE.Vector3());d=[d[0],Math.round(sz.z),Math.round(sz.y)];}}}
+else{d=bodyDims(t);n={tr:'на гусеницах',dk:'на подставке',sp:'на паучке (6 ног)'}[t];}
+$('dims').textContent='Ш '+d[0]+' × Д '+d[1]+' × В '+d[2]+' мм';$('dimsnote').textContent=n;}
+function applySolo(camToo){if(!S)return;
+if(solo==='head'){S.body.visible=S.dock.visible=S.spider.visible=false;S.headG.visible=true;S.headG.position.y=0;}
+else{S.setBody(mode);S.headG.visible=(solo==='all');}
+if(camToo){el=solo==='head'?-0.35:solo==='body'?0.5:0.32;auto=true;var c=solo==='head'?[55,330]:solo==='body'?{tr:[22,330],dk:[18,330],sp:[40,470]}[mode]:[70,470];ty=c[0];D0=(c[1]<470&&cam.aspect<1)?Math.round(c[1]*1.4):c[1];dist=D0;}
+$('vdance').disabled=(solo!=='all');$('vmove').disabled=(solo==='head');}
+function setSolo(v){if(v!=='all'&&dancing)$('vdance').click();if(v==='head'&&moving)$('vmove').click();
+solo=v;setActive('.sv',document.querySelector('.sv[data-v="'+v+'"]'));applySolo(true);updDims();}
+var svs=document.querySelectorAll('.sv');for(var si=0;si<svs.length;si++){svs[si].onclick=function(){setSolo(this.getAttribute('data-v'));};}
 var bbs=document.querySelectorAll('.bd');for(var i=0;i<bbs.length;i++){bbs[i].onclick=function(){setBody(this.getAttribute('data-b'));setActive('.bd',this);};}
 var ebs=document.querySelectorAll('.em');for(var j=0;j<ebs.length;j++){ebs[j].onclick=function(){if(S){tgt=window.__E[this.getAttribute('data-e')];}setActive('.em',this);};}
 var tgt;
-$('op').oninput=function(){if(!S)return;var v=this.value/100;S.M.shell.opacity=v;S.M.shell.depthWrite=(v>=0.99);$('opv').textContent=this.value+'%';};
+$('op').oninput=function(){if(!S)return;var v=this.value/100;S.M.shell.opacity=v;S.M.shell.depthWrite=(v>=0.99);if(S.M.recess){S.M.recess.opacity=S.M.recessF.opacity=v;S.M.recess.depthWrite=S.M.recessF.depthWrite=(v>=0.99);}$('opv').textContent=this.value+'%';};
 $('inner').onchange=function(){if(!S)return;S.partsH.visible=this.checked;S.partsC.visible=this.checked;S.partsS.visible=this.checked;S.partsD.visible=this.checked;};
 $('gridc').onchange=function(){if(!S)return;S.scene.traverse(function(o){if(o.type==='GridHelper')o.visible=$('gridc').checked;});};
 $('vreset').onclick=function(){if(window.__reset)window.__reset();};
@@ -971,7 +1062,7 @@ var st=document.createElement('td');st.className='st';tr.appendChild(st);
 tr.onclick=function(e){if(e.target.tagName==='INPUT')return;flash(p);};
 rows[p.id]=st;tb.appendChild(tr);});});
 }
-function flash(p){if(!S||!p.mesh)return;if(p.g==='c'&&mode!=='tr'){setBody('tr');setActive('.bd',document.querySelector('.bd[data-b="tr"]'));}
+function flash(p){if(!S||!p.mesh)return;if((solo==='head'&&p.g!=='h')||(solo==='body'&&p.g==='h'))setSolo('all');if(p.g==='c'&&mode!=='tr'){setBody('tr');setActive('.bd',document.querySelector('.bd[data-b="tr"]'));}
 if(p.g==='s'&&mode!=='sp'){setBody('sp');setActive('.bd',document.querySelector('.bd[data-b="sp"]'));}
 if(window.__select)window.__select({o:p.mesh,i:p.mesh.userData.info});}
 function runCheck(){
@@ -988,6 +1079,7 @@ if(k==='dk'||k==='sp'||k==='tr'){setBody(k);setActive('.bd',document.querySelect
 else if(k==='front'&&window.__front)window.__front();else if(k==='side'&&window.__side)window.__side();else if(k==='top'&&window.__top)window.__top();
 else if(k==='solid'&&S){S.M.shell.opacity=1;S.M.shell.depthWrite=true;$('op').value=100;$('opv').textContent='100%';}
 else if(k==='move'){$('vmove').click();}
+else if(k==='head'||k==='body'){setSolo(k);}
 else if(k==='dance'){$('vdance').click();}
 else if(k==='sad'){tgt=window.__E.s;setActive('.em',document.querySelector('.em[data-e="s"]'));}
 });})();
