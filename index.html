@@ -168,6 +168,7 @@ h2{font-size:22px}section{padding:48px 0 0}
 <li><b>×1</b><span>Камера OV2640</span><em>над экраном</em></li>
 <li><b>×1</b><span>Li-Po 103450, 1800 мА·ч</span><em>за экраном</em></li>
 <li><b>×1</b><span>Зарядка TP4056 USB-C</span><em>сзади внизу</em></li>
+<li><b>×1</b><span>Стабилизатор 3,3 В buck-boost (TPS63020), до 18 × 14</span><em>в дне слева</em></li>
 <li><b>×1</b><span>Усилитель MAX98357 + динамик 28 мм</span><em>в дне</em></li>
 <li><b>×1</b><span>Микрофон INMP441</span><em>слева</em></li>
 <li><b>×2</b><span>Серво SG90 для ушек</span><em>сзади, ось назад</em></li>
@@ -263,6 +264,7 @@ h2{font-size:22px}section{padding:48px 0 0}
 <tr><td>VS1838B ×3</td><td class="m">цифр. вход</td><td>направление на маяк, пульт</td></tr>
 <tr><td>TTP223</td><td class="m">цифр. вход</td><td>«погладить»</td></tr>
 <tr><td>TP4056</td><td class="m">—</td><td>заряд Li-Po от USB-C</td></tr>
+<tr><td>Buck-boost 3,3 В</td><td class="m">→ пин 3V3</td><td>ровные 3,3 В от Li-Po 3,0–4,2 В; питает S3, экран, микрофон, TTP223. MAX98357 и SG90 — прямо от Li-Po</td></tr>
 </tbody></table></div>
 </section>
 
@@ -270,14 +272,14 @@ h2{font-size:22px}section{padding:48px 0 0}
 <h2>Покупки и питание</h2>
 <p class="sub">Цены — AliExpress, курс ≈ 42 грн/$. В украинских магазинах примерно столько же.</p>
 <table class="tbl"><thead><tr><th>Узел</th><th>Состав</th><th>≈ Цена</th></tr></thead><tbody>
-<tr><td>Голова</td><td>S3-CAM, экран, Li-Po, TP4056, звук, микрофон, 2 SG90, ИК, TTP223, pogo</td><td class="m">$33</td></tr>
+<tr><td>Голова</td><td>S3-CAM, экран, Li-Po, TP4056, buck-boost 3,3 В, звук, микрофон, 2 SG90, ИК, TTP223, pogo</td><td class="m">$36</td></tr>
 <tr><td>Гусеницы</td><td>2 × N20, DRV8833, 3 × VL53L0X, 4 × TCRT5000, MPU6050, pogo</td><td class="m">$22</td></tr>
 <tr><td>Контроллер шасси</td><td>ESP32-C3 SuperMini</td><td class="m">$3</td></tr>
 <tr><td>Расходники</td><td>пластик, провода, магниты, доставка</td><td class="m">$16</td></tr>
 <tr><td>Подставка</td><td>pogo, магниты, ИК-маяк, USB-C</td><td class="m">300–400 грн</td></tr>
 <tr><td>Паучок</td><td>12 × MG90S, PCA9685, Li-Po 2S, UBEC</td><td class="m">$45–50</td></tr>
 </tbody></table>
-<div class="total"><span>Робот на гусеницах <b>≈ $73 ≈ 3 070 грн</b></span><span>С запасом 20% <b>≈ $88 ≈ 3 700 грн</b></span></div>
+<div class="total"><span>Робот на гусеницах <b>≈ $76 ≈ 3 190 грн</b></span><span>С запасом 20% <b>≈ $91 ≈ 3 830 грн</b></span></div>
 <div class="two" style="margin-top:40px">
 <div class="blk"><h3>Время работы <span class="tag">оценка</span></h3>
 <table class="tbl"><tbody>
@@ -295,7 +297,7 @@ h2{font-size:22px}section{padding:48px 0 0}
 <tr><td>Зарядка головы</td><td class="m">TP4056, 1 А, ≈ 2–2,5 ч</td></tr>
 <tr><td>Паучок</td><td class="m">Li-Po 2S ≈ 800 мА·ч</td></tr>
 <tr><td>Серво паучка</td><td class="m">UBEC 5 В 5 А</td></tr>
-<tr><td>Стабилизатор 3,3 В головы</td><td class="m">не выбран</td></tr>
+<tr><td>Стабилизатор 3,3 В головы</td><td class="m">buck-boost TPS63020</td></tr>
 </tbody></table></div>
 </div>
 </section>
@@ -350,7 +352,6 @@ h2{font-size:22px}section{padding:48px 0 0}
 <section id="voprosy">
 <h2>Открытые вопросы</h2>
 <p class="sub">Решить до заказа деталей и печати.</p>
-<div class="q"><b>Стабилизатор 3,3 В для головы</b><span>Его нет в списке. Через LDO платы S3 при батарее ниже ≈ 3,5 В начнутся сбросы — нужен buck-boost или LDO с малым падением.</span></div>
 <div class="q"><b>У ESP32-C3 один аппаратный I2C</b><span>Он не может одновременно быть ведомым для головы и мастером для датчиков. Вариант: датчики шасси на общей шине, голова читает их сама, а C3 крутит моторы, читает TCRT и держит XSHUT.</span></div>
 <div class="q"><b>Зарядка аккумулятора паучка</b><span>Для 2S нужна зарядка с балансиром — в спецификации её пока нет.</span></div>
 <div class="q"><b>Контакты зарядки спереди шасси</b><span>Ответная часть на подставке пока не нарисована. Решить, как гусеницы встают на зарядку.</span></div>
@@ -380,6 +381,7 @@ var PARTS=[
 {g:'h',id:'amp',name:'Усилитель MAX98357',s:[19,3,17],c:[30,4.5,-14],col:0x7a3f9a},
 {g:'h',id:'mic',name:'Микрофон INMP441',s:[14,3,14],c:[-42,20,26],col:0x2d7f7f},
 {g:'h',id:'tp',name:'Зарядка TP4056 USB-C',s:[28,4,17],c:[0,8,-36],col:0x2a5db0},
+{g:'h',id:'reg',name:'Стабилизатор 3,3 В buck-boost TPS63020',s:[18,4,14],c:[-30,5,-14],col:0x1d6b45},
 {g:'h',id:'tch',name:'Сенсор касания TTP223 (модуль)',s:[15,3,11],c:[0,73.5,10],col:0xb08a2a},
 {g:'h',id:'pgh',name:'Разъём головы (6 pogo)',s:[22,4,8],c:[0,4.4,30],col:0xc9a227},
 {g:'h',id:'ir1',name:'ИК-приёмник VS1838B лев.',s:[6.5,7.5,5.5],c:[-33,8.25,40.75],col:0x111111},
