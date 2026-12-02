@@ -5,83 +5,349 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Робот «Жук» — модель в натуральную величину</title>
 <style>
+:root{--bg:#f4f4f1;--surface:#fff;--ink:#16171a;--muted:#5f636b;--line:#dcdcd6;--soft:#ebebe6;--view:#e6e7e9;--accent:#e8742a;--ok:#1f6f43;--bad:#9f2a20;--mono:ui-monospace,"Cascadia Mono",Consolas,"SF Mono",monospace}
 *{box-sizing:border-box}
-body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f3f4f6;color:#1b1c1f}
-.page{max-width:920px;margin:0 auto;padding:14px}
-h1{font-size:22px;margin:4px 0;font-weight:600}
-h2{font-size:17px;margin:22px 0 8px;font-weight:600}
-p.s{margin:0 0 10px;color:#4a4d54;font-size:14px}
-#view{width:100%;height:62vh;min-height:340px;max-height:560px;border-radius:12px;background:radial-gradient(ellipse at 50% 35%,#eceef1,#c9cdd3);overflow:hidden;position:relative}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
-.lab{font-size:13px;color:#4a4d54;min-width:70px}
-button.b{padding:9px 13px;border:1px solid #b9bdc4;border-radius:8px;background:#fff;color:#1b1c1f;font:inherit;font-size:14px;cursor:pointer}
-button.b.on{background:#1b1c1f;color:#fff;border-color:#1b1c1f}
-label.c{font-size:14px;display:inline-flex;align-items:center;gap:6px}
-input[type=range]{width:150px}
-.dimbox{background:#fff;border:1px solid #d5d8de;border-radius:10px;padding:10px 14px;margin:10px 0}
-.dimbox b{font-size:20px}
-.dimbox span{color:#4a4d54;font-size:14px}
-.sum{border-radius:10px;padding:10px 14px;font-weight:600;margin:10px 0}
-.sum.ok{background:#e4f4ea;color:#14532d;border:1px solid #9bd3b0}
-.sum.bad{background:#fde8e6;color:#7f1d1d;border:1px solid #e9a8a2}
-#issues ul{margin:6px 0 0 18px;padding:0;font-size:14px;color:#7f1d1d}
-details{background:#fff;border:1px solid #d5d8de;border-radius:10px;margin:10px 0;padding:6px 12px}
-summary{cursor:pointer;font-weight:600;padding:6px 0}
-.tw{overflow-x:auto}
-table{border-collapse:collapse;width:100%;min-width:520px}
-th{font-size:12px;text-align:left;color:#4a4d54;padding:4px 6px}
-td{padding:4px 6px;border-top:1px solid #e3e5e9;font-size:13px;vertical-align:middle}
-td input{width:58px;padding:5px;border:1px solid #b9bdc4;border-radius:6px;font:inherit;font-size:13px}
-.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:1px solid #0003}
-.st.ok{color:#14532d}.st.bad{color:#991b1b;font-weight:600}
-ul.n{margin:6px 0 0 18px;padding:0;font-size:14px;color:#33363c}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.shell{display:grid;grid-template-columns:208px minmax(0,1fr);gap:48px;max-width:1280px;margin:0 auto;padding:0 24px}
+nav.toc{position:sticky;top:0;align-self:start;height:100vh;padding:32px 0;display:flex;flex-direction:column;gap:2px}
+.brand{font-weight:700;font-size:17px;margin:0 0 4px}
+.brand span{color:var(--accent)}
+.ver{font:12px/1.4 var(--mono);color:var(--muted);margin:0 0 24px}
+nav.toc a{display:flex;gap:12px;align-items:baseline;padding:7px 10px;border-left:2px solid var(--line);color:var(--muted);text-decoration:none;font-size:14px}
+nav.toc a i{font:normal 12px var(--mono);color:#9a9c98}
+nav.toc a:hover{color:var(--ink)}
+nav.toc a.on{color:var(--ink);border-left-color:var(--accent);font-weight:600}
+nav.toc a.on i{color:var(--accent)}
+.tocfoot{margin-top:auto;font:12px/1.5 var(--mono);color:var(--muted)}
+main{min-width:0;padding-bottom:80px}
+header.top{padding:40px 0 8px}
+.kicker{font:13px var(--mono);color:var(--muted);margin:0 0 12px}
+h1{font-size:44px;line-height:1.05;margin:0 0 12px;font-weight:700;letter-spacing:-.02em}
+.lead{font-size:17px;color:var(--muted);max-width:700px;margin:0 0 24px}
+.facts{display:flex;flex-wrap:wrap;border-top:1px solid var(--ink);border-bottom:1px solid var(--line);margin:0 0 8px}
+.facts div{flex:1 1 150px;padding:12px 16px 12px 0}
+.facts b{display:block;font:600 18px var(--mono)}
+.facts span{font-size:13px;color:var(--muted)}
+section{padding:56px 0 0;scroll-margin-top:16px}
+.sh{display:flex;align-items:baseline;gap:16px;margin:0 0 8px}
+.sh i{font:normal 14px var(--mono);color:var(--accent)}
+h2{font-size:28px;line-height:1.2;margin:0;font-weight:700;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 24px;max-width:700px}
+h3{font-size:17px;margin:0;font-weight:650}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;align-items:start}
+.viewbox{background:var(--view);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+#view{width:100%;height:min(62vh,560px);min-height:320px;position:relative}
+.viewfoot{display:flex;flex-wrap:wrap;gap:8px 24px;padding:12px 16px;border-top:1px solid var(--line);background:var(--surface)}
+.dims{font-size:13px;color:var(--muted)}
+.dims b{display:block;font:600 17px var(--mono);color:var(--ink)}
+#motion{flex:1 1 300px;min-height:40px;margin:0;color:var(--muted);font-size:14px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.grp{padding:0 0 16px;margin:0 0 16px;border-bottom:1px solid var(--line)}
+.grp:last-child{padding:0;margin:0;border:0}
+.lab{font:12px var(--mono);color:var(--muted);margin:0 0 8px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{flex:1 1 0;min-width:0;padding:9px 4px;border:0;border-right:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--ink);color:#fff}
+#vmove{width:100%;margin-top:8px;padding:10px;border:1px solid var(--ink);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+#vmove.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.rng input{width:100%;accent-color:var(--ink)}
+.chk{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:8px}
+label.c{font-size:14px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+label.c input{accent-color:var(--ink)}
+.hint{font-size:13px;color:var(--muted);margin:0}
+.mod{display:grid;grid-template-columns:240px minmax(0,1fr);gap:8px 40px;border-top:1px solid var(--ink);padding:20px 0 28px}
+.mod .role{color:var(--muted);font-size:14px;margin:6px 0 12px}
+.kv{margin:0;font-size:13px}
+.kv div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px dashed var(--line)}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;font-family:var(--mono);text-align:right}
+.show3d{margin-top:14px;padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+.show3d:hover{border-color:var(--ink)}
+.plist{list-style:none;margin:0;padding:0;font-size:15px}
+.plist li{display:flex;gap:12px;padding:7px 0;border-bottom:1px solid var(--soft)}
+.plist li b{font:600 13px var(--mono);min-width:32px;color:var(--muted)}
+.plist li span{flex:1}
+.plist li em{font-style:normal;font-size:13px;color:var(--muted);text-align:right}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin:0 0 8px}
+.tbl th{text-align:left;font:500 12px var(--mono);color:var(--muted);padding:8px 12px 8px 0;border-bottom:1px solid var(--ink)}
+.tbl td{padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl td.m{font-family:var(--mono);white-space:nowrap}
+.tbl tr.g td{font-weight:650;padding-top:20px;border-bottom:1px solid var(--ink)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}
+.blk{margin:0 0 32px}
+.blk h3{margin:0 0 4px}
+.blk .sub{margin:0 0 12px;font-size:14px}
+.tag{display:inline-block;font:11px var(--mono);padding:1px 6px;border:1px solid var(--accent);color:#9a4a14;border-radius:4px;vertical-align:2px;margin-left:6px}
+.pogo{display:flex;gap:8px;margin:4px 0 12px}
+.pogo div{flex:1;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:10px 6px;text-align:center}
+.pogo div::before{content:"";display:block;width:14px;height:14px;border-radius:50%;background:#c9a227;margin:0 auto 8px}
+.pogo b{display:block;font:600 12px var(--mono)}
+.pogo span{font-size:12px;color:var(--muted)}
+.pogo .sp::before{background:var(--line)}
+.total{display:flex;flex-wrap:wrap;gap:8px 32px;border-top:1px solid var(--ink);padding:12px 0 0;margin:8px 0 0;font-size:14px}
+.total b{font:600 16px var(--mono)}
+ol.steps{list-style:none;counter-reset:s;margin:0;padding:0}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:48px minmax(0,1fr);border-top:1px solid var(--line);padding:14px 0}
+ol.steps li::before{content:counter(s,decimal-leading-zero);font:600 14px var(--mono);color:var(--accent)}
+ol.steps b{display:block;margin-bottom:2px}
+ol.steps span{color:var(--muted);font-size:14px}
+.q{border-left:2px solid var(--accent);padding:2px 0 2px 16px;margin:0 0 20px}
+.q b{display:block;margin-bottom:2px}
+.q span{color:var(--muted);font-size:14px}
+.sum{border-radius:8px;padding:10px 14px;font-weight:600;margin:0 0 8px;font-size:15px}
+.sum.ok{background:#e4f2e9;color:var(--ok);border:1px solid #a9d6b9}
+.sum.bad{background:#fbe9e7;color:var(--bad);border:1px solid #e7b0aa}
+#issues ul{margin:6px 0 8px 18px;padding:0;font-size:14px;color:var(--bad)}
+details{background:var(--surface);border:1px solid var(--line);border-radius:8px;margin:8px 0;padding:4px 14px}
+summary{cursor:pointer;font-weight:600;padding:8px 0;font-size:15px}
+details[open] summary{border-bottom:1px solid var(--line);margin-bottom:8px}
+ul.n{margin:0;padding:0 0 12px 18px;font-size:14px;color:#33363c}
 ul.n li{margin:4px 0}
-.hint{font-size:13px;color:#4a4d54}
-#motion{min-height:20px;margin:8px 0 0}
+.tw{overflow-x:auto;padding-bottom:8px}
+table.parts{border-collapse:collapse;width:100%;min-width:520px}
+table.parts th{font:500 12px var(--mono);text-align:left;color:var(--muted);padding:4px 6px}
+table.parts td{padding:4px 6px;border-top:1px solid #eceee9;font-size:13px;vertical-align:middle}
+td input{width:62px;padding:5px;border:1px solid var(--line);border-radius:6px;font:13px var(--mono);background:var(--surface);color:var(--ink)}
+table.parts tbody tr{cursor:pointer}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:1px solid #0003}
+.st.ok{color:var(--ok)}.st.bad{color:var(--bad);font-weight:600}
+@media(max-width:1060px){.stage{grid-template-columns:1fr}.mod{grid-template-columns:1fr}}
+@media(max-width:960px){
+.shell{grid-template-columns:1fr;gap:0;padding:0 16px}
+nav.toc{height:auto;flex-direction:row;overflow-x:auto;gap:0;padding:0;margin:0 -16px;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:none}
+nav.toc::-webkit-scrollbar{display:none}
+.brand,.ver,.tocfoot{display:none}
+nav.toc a{flex:0 0 auto;border-left:0;border-bottom:2px solid transparent;padding:12px 12px}
+nav.toc a.on{border-bottom-color:var(--accent)}
+section{scroll-margin-top:56px}
+.two{grid-template-columns:1fr}
+}
+@media(max-width:640px){h1{font-size:34px}header.top{padding:24px 0 8px}#view{height:48vh}h2{font-size:23px}section{padding:44px 0 0}.pogo{flex-wrap:wrap}.pogo div{flex:1 1 30%}.tbl td.m{white-space:normal;overflow-wrap:anywhere}.plist li{flex-wrap:wrap;gap:2px 12px}.plist li em{flex:1 0 100%;text-align:left;padding-left:44px}}
 </style>
 </head>
 <body>
-<div class="page">
-<h1>Робот «Жук» — в натуральную величину</h1>
-<p class="s">Всё в миллиметрах. Клетка пола = 10 мм. Крутить: палец или мышь. Приближать: щипок или колесо.</p>
+<div class="shell">
+<nav class="toc" aria-label="Разделы">
+<p class="brand">Жук<span>.</span></p>
+<p class="ver">инженерная документация<br>v2 · 02.12.2026</p>
+<a href="#obzor"><i>01</i>Обзор</a>
+<a href="#moduli"><i>02</i>Модули</a>
+<a href="#elektrika"><i>03</i>Электрика</a>
+<a href="#spec"><i>04</i>Спецификация</a>
+<a href="#pitanie"><i>05</i>Питание</a>
+<a href="#proverka"><i>06</i>Проверка размеров</a>
+<a href="#sborka"><i>07</i>Порядок сборки</a>
+<a href="#voprosy"><i>08</i>Открытые вопросы</a>
+<p class="tocfoot">Все размеры в мм.<br>X — ширина, Y — высота,<br>Z — глубина (вперёд +).</p>
+</nav>
 
+<main>
+<header class="top">
+<p class="kicker">Infomatrix Ukraine 2027 · Mechatronics</p>
+<h1>Робот «Жук»</h1>
+<p class="lead">Робот-компаньон со сменными телами. Голова — это мозг: экран-глаза, камера, звук и ушки. Она садится на магнитный разъём одного из трёх тел: гусеницы, зарядную подставку или шестиногого паучка.</p>
+<div class="facts">
+<div><b>112×96×80</b><span>голова, мм</span></div>
+<div><b>3 тела</b><span>гусеницы · подставка · паучок</span></div>
+<div><b>S3 + C3</b><span>два контроллера ESP32</span></div>
+<div><b>6 pogo</b><span>разъём голова ↔ тело</span></div>
+</div>
+</header>
+
+<section id="obzor">
+<div class="sh"><i>01</i><h2>Обзор</h2></div>
+<p class="sub">Модель в натуральную величину. Корпус прозрачный — видно, где стоит каждая деталь.</p>
+<div class="stage">
+<div class="viewbox">
 <div id="view"></div>
-<p id="motion" class="hint"></p>
-
-<div class="row"><span class="lab">Тело</span>
-<button class="b bd on" data-b="tr">Гусеницы</button>
-<button class="b bd" data-b="dk">Подставка</button>
-<button class="b bd" data-b="sp">Паучок</button>
+<div class="viewfoot">
+<div class="dims">Габариты <span id="dimsnote"></span><b id="dims"></b></div>
+<p id="motion"></p>
+</div>
+</div>
+<aside class="panel">
+<div class="grp"><p class="lab">тело</p>
+<div class="seg"><button class="b bd on" data-b="tr">Гусеницы</button><button class="b bd" data-b="dk">Подставка</button><button class="b bd" data-b="sp">Паучок</button></div>
 <button class="b" id="vmove">▶ Движение</button></div>
-<div class="row"><span class="lab">Настроение</span>
-<button class="b em on" data-e="j">Радость</button>
-<button class="b em" data-e="s">Грусть</button>
-<button class="b em" data-e="c">Интерес</button></div>
-<div class="row"><span class="lab">Вид</span>
-<button class="b" id="vreset">Авто</button>
-<button class="b" id="vfront">Спереди</button>
-<button class="b" id="vside">Сбоку</button>
-<button class="b" id="vtop">Сверху</button></div>
-<div class="row"><span class="lab">Корпус</span>
-<input type="range" id="op" min="0" max="100" value="25" aria-label="Непрозрачность корпуса"><span id="opv" class="hint">25%</span>
-<label class="c"><input type="checkbox" id="inner" checked> Детали внутри</label>
-<label class="c"><input type="checkbox" id="gridc" checked> Сетка</label></div>
+<div class="grp"><p class="lab">настроение</p>
+<div class="seg"><button class="b em on" data-e="j">Радость</button><button class="b em" data-e="s">Грусть</button><button class="b em" data-e="c">Интерес</button></div></div>
+<div class="grp"><p class="lab">вид</p>
+<div class="seg"><button class="b" id="vreset">Авто</button><button class="b" id="vfront">Спереди</button><button class="b" id="vside">Сбоку</button><button class="b" id="vtop">Сверху</button></div></div>
+<div class="grp"><p class="lab">корпус · прозрачность <span id="opv">25%</span></p>
+<div class="rng"><input type="range" id="op" min="0" max="100" value="25" aria-label="Непрозрачность корпуса"></div>
+<div class="chk"><label class="c"><input type="checkbox" id="inner" checked> Детали внутри</label>
+<label class="c"><input type="checkbox" id="gridc" checked> Сетка</label></div></div>
+<div class="grp"><p class="hint">Крутить — палец или мышь. Приближать — щипок или Ctrl + колесо. Клетка пола = 10 мм.</p></div>
+</aside>
+</div>
+</section>
 
-<div class="dimbox">Габариты: <b id="dims"></b> <span id="dimsnote"></span></div>
+<section id="moduli">
+<div class="sh"><i>02</i><h2>Модули</h2></div>
+<p class="sub">Четыре печатных узла. У каждого — размеры корпуса и что внутри.</p>
 
+<div class="mod">
+<div><h3>Голова</h3><p class="role">Мозг и лицо робота. Работает с любым телом.</p>
+<dl class="kv"><div><dt>Корпус</dt><dd>112 × 96 × 80</dd></div><div><dt>Стенка</dt><dd>2,4</dd></div><div><dt>Скругление рёбер</dt><dd>8</dd></div><div><dt>Ушки</dt><dd>длина 55</dd></div></dl></div>
+<ul class="plist">
+<li><b>×1</b><span>ESP32-S3-CAM N16R8</span><em>главный контроллер</em></li>
+<li><b>×1</b><span>Экран 2,8″ ST7789, голая IPS-панель 69,2 × 50</span><em>глаза</em></li>
+<li><b>×1</b><span>Камера OV2640</span><em>над экраном</em></li>
+<li><b>×1</b><span>Li-Po 103450, 1800 мА·ч</span><em>за экраном</em></li>
+<li><b>×1</b><span>Зарядка TP4056 USB-C</span><em>сзади внизу</em></li>
+<li><b>×1</b><span>Усилитель MAX98357 + динамик 28 мм</span><em>в дне</em></li>
+<li><b>×1</b><span>Микрофон INMP441</span><em>слева</em></li>
+<li><b>×2</b><span>Серво SG90 для ушек</span><em>сзади, ось назад</em></li>
+<li><b>×3</b><span>ИК-приёмник VS1838B, голый</span><em>спереди внизу</em></li>
+<li><b>×1</b><span>Сенсор касания TTP223, модуль</span><em>макушка</em></li>
+<li><b>×1</b><span>Разъём 6 pogo + магнит</span><em>дно</em></li>
+</ul>
+</div>
+
+<div class="mod">
+<div><h3>Гусеницы</h3><p class="role">Основное тело: ездит, объезжает препятствия, сам едет на зарядку.</p>
+<dl class="kv"><div><dt>Шасси</dt><dd>70 × 96 × 36</dd></div><div><dt>Гусеница</dt><dd>110 × 38 × 20</dd></div><div><dt>Лента</dt><dd>44 звена</dd></div><div><dt>Всего с головой</dt><dd>112 × 110 × 157</dd></div></dl>
+<button class="show3d" data-show="tr">Показать в 3D</button></div>
+<ul class="plist">
+<li><b>×1</b><span>ESP32-C3 SuperMini 22,5 × 18, без штырьков</span><em>плашмя на высоте 20, USB-C назад</em></li>
+<li><b>×2</b><span>Мотор N20</span><em>сзади, вал прямо в звёздочку</em></li>
+<li><b>×1</b><span>Драйвер моторов DRV8833</span><em>в дне</em></li>
+<li><b>×3</b><span>Дальномер VL53L0X, модуль GY-530</span><em>спереди</em></li>
+<li><b>×4</b><span>Датчик края TCRT5000, голый</span><em>углы дна, смотрят вниз с 6,4</em></li>
+<li><b>×1</b><span>Гироскоп MPU6050, модуль GY-521</span><em>в дне</em></li>
+<li><b>×2</b><span>Контакт зарядки</span><em>спереди, x = ±10</em></li>
+<li><b>×1</b><span>Разъём 6 pogo</span><em>крыша</em></li>
+<li><b>×2</b><span>Звёздочка, натяжное колесо, 2 катка</span><em>на каждую гусеницу, печать</em></li>
+</ul>
+</div>
+
+<div class="mod">
+<div><h3>Подставка</h3><p class="role">Зарядка и «дом». На ней робот работает как часы.</p>
+<dl class="kv"><div><dt>Корпус</dt><dd>112 × 100 × 30</dd></div><div><dt>Всего с головой</dt><dd>112 × 105 × 147</dd></div></dl>
+<button class="show3d" data-show="dk">Показать в 3D</button></div>
+<ul class="plist">
+<li><b>×1</b><span>Резиновый коврик сверху</span><em>98 × 86</em></li>
+<li><b>×1</b><span>6 pogo + 2 магнита</span><em>под разъём головы</em></li>
+<li><b>×2</b><span>ИК-светодиод (маяк)</span><em>спереди</em></li>
+<li><b>×1</b><span>Плата USB-C</span><em>сзади</em></li>
+</ul>
+</div>
+
+<div class="mod">
+<div><h3>Паучок</h3><p class="role">Шагающее тело. Колени выше корпуса, поэтому сидит низко.</p>
+<dl class="kv"><div><dt>Корпус</dt><dd>112 × 112 × 28</dd></div><div><dt>Днище над полом</dt><dd>16</dd></div><div><dt>Скругление углов</dt><dd>R22</dd></div><div><dt>Всего с головой</dt><dd>234 × 187 × 161</dd></div></dl>
+<button class="show3d" data-show="sp">Показать в 3D</button></div>
+<ul class="plist">
+<li><b>×6</b><span>Серво MG90S в корпусе, вал вниз</span><em>поворот ноги вперёд-назад</em></li>
+<li><b>×6</b><span>Серво MG90S в колене</span><em>подъём голени</em></li>
+<li><b>×1</b><span>Драйвер серво PCA9685, без штырьков</span><em>провода серво паять</em></li>
+<li><b>×1</b><span>Li-Po 2S 7,4 В ≈ 800 мА·ч</span><em>на дне</em></li>
+<li><b>×1</b><span>Понижайка UBEC 5 В 5 А</span><em>спереди на дне</em></li>
+<li><b>×1</b><span>Разъём 6 pogo</span><em>крыша</em></li>
+<li><b>×6</b><span>Бедро + голень + резиновый наконечник</span><em>печать, цельные</em></li>
+</ul>
+</div>
+</section>
+
+<section id="elektrika">
+<div class="sh"><i>03</i><h2>Электрика</h2></div>
+<p class="sub">Голова — главная. Тела подключаются к ней через разъём из 6 pogo-контактов и общаются по I2C.</p>
+
+<div class="blk"><h3>Разъём голова ↔ тело <span class="tag">раскладка — предложение</span></h3>
+<p class="sub">Заняты 4 контакта, 2 в запасе. Порядок контактов нужно утвердить до печати.</p>
+<div class="pogo">
+<div><b>1</b><span>GND</span></div><div><b>2</b><span>Питание</span></div><div><b>3</b><span>SDA</span></div><div><b>4</b><span>SCL</span></div><div class="sp"><b>5</b><span>запас</span></div><div class="sp"><b>6</b><span>запас</span></div>
+</div></div>
+
+<div class="two">
+<div class="blk"><h3>Шина I2C</h3>
+<p class="sub">Голова — мастер. Адреса датчиков — заводские.</p>
+<table class="tbl"><thead><tr><th>Устройство</th><th>Где</th><th>Адрес</th></tr></thead><tbody>
+<tr><td>ESP32-S3</td><td>голова</td><td class="m">мастер</td></tr>
+<tr><td>ESP32-C3</td><td>гусеницы</td><td class="m">ведомый, выбрать</td></tr>
+<tr><td>VL53L0X ×3</td><td>гусеницы</td><td class="m">0x29 → разнести через XSHUT</td></tr>
+<tr><td>MPU6050</td><td>гусеницы</td><td class="m">0x68</td></tr>
+<tr><td>PCA9685</td><td>паучок</td><td class="m">0x40</td></tr>
+</tbody></table></div>
+
+<div class="blk"><h3>Пины ESP32-C3</h3>
+<p class="sub">Занято 12 из 13, поэтому с головой — только I2C, не UART.</p>
+<table class="tbl"><thead><tr><th>Назначение</th><th>Пинов</th></tr></thead><tbody>
+<tr><td>Моторы → DRV8833 (IN1–IN4)</td><td class="m">4</td></tr>
+<tr><td>I2C (SDA, SCL)</td><td class="m">2</td></tr>
+<tr><td>XSHUT дальномеров</td><td class="m">2</td></tr>
+<tr><td>TCRT5000, аналоговые входы</td><td class="m">4</td></tr>
+<tr><td>Свободно</td><td class="m">1</td></tr>
+</tbody></table></div>
+</div>
+
+<div class="blk"><h3>Что к чему подключено в голове</h3>
+<table class="tbl"><thead><tr><th>Модуль</th><th>Интерфейс</th><th>Зачем</th></tr></thead><tbody>
+<tr><td>Экран ST7789</td><td class="m">SPI</td><td>глаза, эмоции</td></tr>
+<tr><td>Камера OV2640</td><td class="m">DVP, разъём на плате</td><td>лицо хозяина, видео</td></tr>
+<tr><td>MAX98357 + динамик</td><td class="m">I2S</td><td>звуки, речь</td></tr>
+<tr><td>Микрофон INMP441</td><td class="m">I2S</td><td>слово-активатор, команды</td></tr>
+<tr><td>Серво ушек SG90 ×2</td><td class="m">ШИМ</td><td>эмоции ушами</td></tr>
+<tr><td>VS1838B ×3</td><td class="m">цифр. вход</td><td>направление на маяк, пульт</td></tr>
+<tr><td>TTP223</td><td class="m">цифр. вход</td><td>«погладить»</td></tr>
+<tr><td>TP4056</td><td class="m">—</td><td>заряд Li-Po от USB-C</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="spec">
+<div class="sh"><i>04</i><h2>Спецификация</h2></div>
+<p class="sub">Что купить. Цены — AliExpress, курс ≈ 42 грн/$. В украинских магазинах примерно столько же, на AliExpress на 10–15% дешевле.</p>
+<table class="tbl"><thead><tr><th>Узел</th><th>Состав</th><th>≈ Цена</th></tr></thead><tbody>
+<tr><td>Голова</td><td>S3-CAM, экран, Li-Po, TP4056, звук, микрофон, 2 SG90, ИК, TTP223, pogo</td><td class="m">$33</td></tr>
+<tr><td>Гусеницы</td><td>2 × N20, DRV8833, 3 × VL53L0X, 4 × TCRT5000, MPU6050, pogo</td><td class="m">$22</td></tr>
+<tr><td>Контроллер шасси</td><td>ESP32-C3 SuperMini</td><td class="m">$3</td></tr>
+<tr><td>Расходники</td><td>пластик, провода, магниты, доставка</td><td class="m">$16</td></tr>
+<tr><td>Подставка</td><td>pogo, магниты, ИК-маяк, USB-C</td><td class="m">300–400 грн</td></tr>
+<tr><td>Паучок</td><td>12 × MG90S, PCA9685, Li-Po 2S, UBEC</td><td class="m">$45–50</td></tr>
+</tbody></table>
+<div class="total"><span>Робот на гусеницах <b>≈ $73 ≈ 3 070 грн</b></span><span>С запасом 20% <b>≈ $88 ≈ 3 700 грн</b></span></div>
+</section>
+
+<section id="pitanie">
+<div class="sh"><i>05</i><h2>Питание</h2></div>
+<p class="sub">Два аккумулятора. Голова питает себя и гусеницы. У паучка свой 2S — 12 серво от батареи головы не потянуть.</p>
+<div class="two">
+<div class="blk"><h3>Время работы <span class="tag">оценка</span></h3>
+<table class="tbl"><tbody>
+<tr><td>Сидит, смотрит глазами, слушает</td><td class="m">6–8 ч</td></tr>
+<tr><td>Играет: ездит, говорит, камера</td><td class="m">1,5–2 ч</td></tr>
+<tr><td>Едет и шлёт видео на телефон</td><td class="m">≈ 1,5 ч</td></tr>
+<tr><td>Паучок шагает</td><td class="m">30–40 мин</td></tr>
+<tr><td>Спит, экран выключен</td><td class="m">2–3 суток</td></tr>
+<tr><td>На подставке</td><td class="m">∞</td></tr>
+</tbody></table>
+<p class="hint">По паспортным токам. Замерить на собранном роботе.</p></div>
+<div class="blk"><h3>Батареи и зарядка</h3>
+<table class="tbl"><tbody>
+<tr><td>Голова</td><td class="m">Li-Po 1S 1800 мА·ч</td></tr>
+<tr><td>Зарядка головы</td><td class="m">TP4056, 1 А, ≈ 2–2,5 ч</td></tr>
+<tr><td>Паучок</td><td class="m">Li-Po 2S ≈ 800 мА·ч</td></tr>
+<tr><td>Серво паучка</td><td class="m">UBEC 5 В 5 А</td></tr>
+<tr><td>Стабилизатор 3,3 В головы</td><td class="m">не выбран</td></tr>
+</tbody></table></div>
+</div>
+</section>
+
+<section id="proverka">
+<div class="sh"><i>06</i><h2>Проверка размеров</h2></div>
+<p class="sub">Каждая деталь — коробка в мм. Купил деталь — померь штангенциркулем и впиши. Проверка пересчитается сама, а тап по строке подсветит деталь в модели.</p>
 <div id="sum" class="sum"></div>
 <div id="issues"></div>
-
-<h2>Детали и их размеры</h2>
-<p class="s">Размеры типовые. Померь свою деталь штангенциркулем, впиши в таблицу — проверка пересчитается сама. Тап по строке подсвечивает деталь в модели.</p>
-<details open><summary>Голова (X — ширина, Y — высота, Z — глубина)</summary>
-<div class="tw"><table><thead><tr><th>Деталь</th><th>X</th><th>Y</th><th>Z</th><th>Статус</th></tr></thead><tbody id="tbh"></tbody></table></div></details>
-<details class="grp-c" open><summary>Шасси на гусеницах</summary>
-<div class="tw"><table><thead><tr><th>Деталь</th><th>X</th><th>Y</th><th>Z</th><th>Статус</th></tr></thead><tbody id="tbc"></tbody></table></div></details>
-<details class="grp-s" open><summary>Паучок (корпус)</summary>
-<div class="tw"><table><thead><tr><th>Деталь</th><th>X</th><th>Y</th><th>Z</th><th>Статус</th></tr></thead><tbody id="tbs"></tbody></table></div></details>
-
-<h2>Принятые размеры</h2>
+<details open><summary>Голова</summary>
+<div class="tw"><table class="parts"><thead><tr><th>Деталь</th><th>X</th><th>Y</th><th>Z</th><th>Статус</th></tr></thead><tbody id="tbh"></tbody></table></div></details>
+<details class="grp-c"><summary>Шасси на гусеницах</summary>
+<div class="tw"><table class="parts"><thead><tr><th>Деталь</th><th>X</th><th>Y</th><th>Z</th><th>Статус</th></tr></thead><tbody id="tbc"></tbody></table></div></details>
+<details class="grp-s"><summary>Паучок (корпус)</summary>
+<div class="tw"><table class="parts"><thead><tr><th>Деталь</th><th>X</th><th>Y</th><th>Z</th><th>Статус</th></tr></thead><tbody id="tbs"></tbody></table></div></details>
+<details><summary>Принятые размеры и решения</summary>
 <ul class="n">
 <li>Голова 112 × 96 × 80 мм, стенка 2,4 мм, скругление рёбер 8 мм (3D-печать). Внутри — экран, батарея, плата, камера, динамик, ушные серво.</li>
 <li>Шасси 70 × 96 × 36 мм между двумя гусеницами по 20 мм. Моторы N20 стоят сзади, их валы идут прямо в ведущие звёздочки.</li>
@@ -93,14 +359,41 @@ ul.n li{margin:4px 0}
 <li>Модулями (AliExpress) взяты VL53L0X GY-530 25 × 10,7 мм и TTP223 15 × 11 мм. TCRT5000 и ИК VS1838B — голые датчики: модули не влезают. Передние TCRT5000 сдвинуты на 3 мм назад, контакты зарядки — на 1 мм к центру, чтобы не задевать дальномеры. Исходная версия — robot_zhuk_model_bare.html.</li>
 <li>Паучок: корпус 112 × 112 × 28 мм, днище на высоте 16 мм — колени выше корпуса, как у настоящего паука, поэтому голова сидит низко. 6 ног, на каждой 2 серво MG90S (всего 12): серво в корпусе стоит валом вниз и поворачивает ногу вперёд-назад, серво в колене (внутри ноги) поднимает голень. Ноги — цельные печатные детали: изогнутое бедро и сужающаяся голень с резиновым наконечником. Внутри корпуса: драйвер серво PCA9685 (голова управляет им по I2C через pogo; провода серво паять без штырьков), свой аккумулятор 2S и понижайка UBEC 5 В 5 А — от батареи головы 12 серво не потянуть. Ходит «треногой»: левая передняя + правая средняя + левая задняя, потом остальные три.</li>
 <li>Гусеница: лента из 44 звеньев, сзади ведущая звёздочка на валу N20, спереди натяжное колесо, снизу 2 опорных катка.</li>
-</ul>
-<h2>Что эта проверка не покрывает</h2>
+</ul></details>
+<details><summary>Что эта проверка не покрывает</summary>
 <ul class="n">
 <li>Провода, шлейфы, крепёж и стойки под платы.</li>
 <li>Ход ушек и нагрев платы.</li>
 <li>Вес головы на гусеницах и центр тяжести.</li>
 <li>Ноги паучка и серво в коленях: проверяются только детали внутри корпуса паучка.</li>
-</ul>
+</ul></details>
+</section>
+
+<section id="sborka">
+<div class="sh"><i>07</i><h2>Порядок сборки</h2></div>
+<p class="sub">Рекомендуемый порядок: сначала всё проверить на столе, потом прятать в корпус.</p>
+<ol class="steps">
+<li><div><b>Купить и обмерить</b><span>Каждую деталь — штангенциркулем, размеры вписать в раздел 06. Всё ✓ — можно печатать.</span></div></li>
+<li><div><b>Голова на столе</b><span>S3 + экран + звук + микрофон + серво ушек без корпуса. Прошить, проверить глаза и звук.</span></div></li>
+<li><div><b>Шасси на столе</b><span>C3 + DRV8833 + моторы, потом датчики. Дальномеры по одному через XSHUT, поменять адреса.</span></div></li>
+<li><div><b>Связь голова ↔ тело</b><span>Pogo + магнит. Проверить I2C через разъём и питание под нагрузкой моторов.</span></div></li>
+<li><div><b>Печать и сборка корпусов</b><span>Голова, шасси, гусеницы (44 звена × 2). Стенка 2,4 мм.</span></div></li>
+<li><div><b>Подставка</b><span>Pogo + магниты + ИК-маяк. Проверить заряд головы и поиск маяка.</span></div></li>
+<li><div><b>Паучок</b><span>PCA9685 + 12 серво от своего 2S. Сначала одна нога, потом тренога.</span></div></li>
+</ol>
+</section>
+
+<section id="voprosy">
+<div class="sh"><i>08</i><h2>Открытые вопросы</h2></div>
+<p class="sub">Решить до заказа деталей и печати.</p>
+<div class="q"><b>Стабилизатор 3,3 В для головы</b><span>Его нет в списке. Через LDO платы S3 при батарее ниже ≈ 3,5 В начнутся сбросы — нужен buck-boost или LDO с малым падением.</span></div>
+<div class="q"><b>У ESP32-C3 один аппаратный I2C</b><span>Он не может одновременно быть ведомым для головы и мастером для датчиков. Вариант: датчики шасси на общей шине, голова читает их сама, а C3 крутит моторы, читает TCRT и держит XSHUT.</span></div>
+<div class="q"><b>Зарядка аккумулятора паучка</b><span>Для 2S нужна зарядка с балансиром — в спецификации её пока нет.</span></div>
+<div class="q"><b>Контакты зарядки спереди шасси</b><span>Ответная часть на подставке пока не нарисована. Решить, как гусеницы встают на зарядку.</span></div>
+<div class="q"><b>Раскладка pogo</b><span>Утвердить порядок 6 контактов и где питание — до печати разъёмов.</span></div>
+<div class="q"><b>Реальные размеры деталей</b><span>Сейчас в модели типовые размеры с AliExpress. Модуль экрана с платой — 86 × 50, тогда голову придётся делать шире.</span></div>
+</section>
+</main>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -410,7 +703,7 @@ if(ids.length===1){az-=(e.clientX-p.x)*0.008;el=Math.max(0.02,Math.min(1.4,el+(e
 else if(ids.length>=2){p.x=e.clientX;p.y=e.clientY;var a=ptrs[ids[0]],b=ptrs[ids[1]];var d=Math.hypot(a.x-b.x,a.y-b.y);if(lastPinch){dist=Math.max(160,Math.min(1000,dist*lastPinch/d));}lastPinch=d;}});
 function up(e){delete ptrs[e.pointerId];lastPinch=0;}
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-cv.addEventListener('wheel',function(e){e.preventDefault();dist=Math.max(160,Math.min(1000,dist*(1+e.deltaY*0.001)));auto=false;},{passive:false});
+cv.addEventListener('wheel',function(e){if(!(e.ctrlKey||e.metaKey))return;e.preventDefault();dist=Math.max(160,Math.min(1000,dist*(1+e.deltaY*0.001)));auto=false;},{passive:false});
 function resize(){W=view.clientWidth||W;H=view.clientHeight||H;rend.setSize(W,H);cam.aspect=W/H;cam.updateProjectionMatrix();}
 window.addEventListener('resize',resize);
 var E={j:{l:0.17,r:-0.17,a:1,b:1},s:{l:1.83,r:-1.83,a:0.55,b:0.55},c:{l:0,r:-1.22,a:1.2,b:0.85}};
@@ -489,6 +782,17 @@ else if(k==='sad'){tgt=window.__E.s;setActive('.em',document.querySelector('.em[
 });})();
 })();
 
+</script>
+<script>
+(function(){
+var links=[].slice.call(document.querySelectorAll('nav.toc a'));
+var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+function spy(){var y=window.scrollY+120,cur=0;for(var i=0;i<secs.length;i++){if(secs[i]&&secs[i].offsetTop<=y)cur=i;}
+if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4)cur=secs.length-1;
+links.forEach(function(a,i){var on=(i===cur);if(a.classList.contains('on')!==on){a.classList.toggle('on',on);if(on&&a.parentNode.scrollWidth>a.parentNode.clientWidth){a.parentNode.scrollLeft=a.offsetLeft-16;}}});}
+window.addEventListener('scroll',spy,{passive:true});window.addEventListener('resize',spy);spy();
+[].forEach.call(document.querySelectorAll('.show3d'),function(b){b.onclick=function(){var t=document.querySelector('.bd[data-b="'+b.getAttribute('data-show')+'"]');if(t)t.click();document.getElementById('obzor').scrollIntoView();};});
+})();
 </script>
 </body>
 </html>
