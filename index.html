@@ -161,7 +161,7 @@ h2{font-size:22px}section{padding:48px 0 0}
 <div class="dock">
 <div class="seg"><button class="b bd on" data-b="tr">Гусеницы</button><button class="b bd" data-b="dk">Подставка</button><button class="b bd" data-b="sp">Паучок</button></div>
 <div class="seg" id="solo"><button class="b sv on" data-v="all">Весь робот</button><button class="b sv" data-v="head">Голова</button><button class="b sv" data-v="body">Тело</button></div>
-<div class="seg" id="mode"><button class="on" data-mode="design">Дизайн</button><button data-mode="inner">Начинка</button></div>
+<div class="seg" id="mode"><button class="on" data-mode="design">Дизайн</button><button data-mode="inner">Начинка</button><button data-mode="wires">Провода</button></div>
 <button class="b" id="vmove">▶ Движение</button>
 <button class="b" id="vdance">♪ Танец</button>
 <span class="sp"></span>
@@ -508,7 +508,108 @@ else if(t==='dk'){w=HEAD.W;var zmin2=-(Math.abs(EAR.PZ)+3);d=Math.max(62,HEAD.D/
 else{var rx=SPD.hipX+SPD.rho+3,rz=SPD.hipZ+SPD.rho*Math.sin(SPD.ang)+SPD.S/2+3;w=2*rx;d=Math.max(rz,HEAD.D/2)+Math.max(rz,Math.abs(EAR.PZ)+3);h=HEAD_Y.sp+earTop;}
 return [Math.round(w),Math.round(d),Math.round(h)];
 }
-if(typeof module!=='undefined'){module.exports={HEAD:HEAD,CH:CH,SPD:SPD,SPB:SPB,PARTS:PARTS,checkAll:checkAll,bodyDims:bodyDims};}
+// ---------- Провода (основные кабели). Точки в координатах группы: голова — от центра дна, тело — от земли под ним.
+// w — список проводов, каждый — ломаная; углы скругляются (wPath). a/b — детали на концах (около концов можно в них входить).
+var WC={RED:0xc0392b,BLK:0x1e1f22,YEL:0xe5c100,GRN:0x2e8b57,BLU:0x2a6fdb,WHT:0xe8e8e8,ORG:0xe67e22,BRN:0x6b3e1e,PUR:0x7d3c98,V5:0xd35400};
+var WIRES=[
+{g:'h',n:'Аккумулятор → зарядка TP4056',d:'B+ и B−, провод 22 AWG. Под аккумулятором влево, вдоль левой стенки назад к площадкам B+/B− зарядки.',r:0.6,a:['bat'],b:['tp'],c:[WC.RED,WC.BLK],w:[
+ [[-5.1,12,32.6],[-5.1,11.3,35.4],[-29.3,11.3,35.4],[-29.3,11.3,-29],[-12,11.3,-29],[-12,7.6,-29]],
+ [[5.1,12,32.6],[5.1,11.3,36.8],[-30.7,11.3,36.8],[-30.7,11.3,-31.5],[-12,11.3,-31.5],[-12,7.6,-31.5]]]},
+{g:'h',n:'Зарядка → стабилизатор 3,3 В',d:'OUT+ и OUT− TP4056 (после защиты аккумулятора) на вход TPS63020. Над динамиком.',r:0.6,a:['tp'],b:['reg'],c:[WC.RED,WC.BLK],w:[
+ [[12,7.6,-29],[12,11.3,-29],[12,11.3,-19],[-18,11.3,-19],[-22.3,4.6,-19]],
+ [[12,7.6,-31.5],[13.4,11.3,-31.5],[13.4,11.3,-9],[-18,11.3,-9],[-22.3,4.6,-9]]]},
+{g:'h',n:'Стабилизатор → ESP32-S3',d:'Ровные 3,3 В и земля на площадки 3V3/GND заднего ряда мозга.',r:0.5,a:['reg'],b:['esp'],c:[WC.RED,WC.BLK],w:[
+ [[-37.7,4.6,-19],[-39.1,13,-19],[-39.1,13,-3],[-23.5,13,-3],[-23.5,10.6,-0.2]],
+ [[-37.7,4.6,-9],[-37.7,13,-9],[-37.7,13,-4.4],[-20.96,13,-4.4],[-20.96,10.6,-0.2]]]},
+{g:'h',fpc:1,wd:8,n:'Шлейф камеры, 24 pin',d:'Гибкий шлейф OV2640 ≈ 75 мм: над аккумулятором назад, вниз над ESP и сложен под 45° к разъёму камеры.',a:['cam'],b:['esp'],c:[0xc8892e],legs:[
+ {ax:[1,0,0],p:[[0,69,38.6],[0,69,12],[0,20.2,12]]},
+ {ax:[0,0,1],p:[[0,20.2,12],[-24.1,20.2,12],[-24.1,12.2,12]]}]},
+{g:'h',n:'Экран → ESP32-S3 (SPI)',d:'8 проводов: VCC, GND, SCL, SDA, RES, DC, CS, BL. Плоской лентой вниз за аккумулятором и под ним к переднему ряду площадок ESP.',r:0.3,a:['scr'],b:['esp'],c:[WC.RED,WC.BLK,WC.YEL,WC.GRN,WC.BLU,WC.WHT,WC.ORG,WC.PUR],w:[0,1,2,3,4,5,6,7].map(function(i){var x=6.98+2.54*i;return [[x,14,40.6],[x,14,39.1],[x,11.3,39.1],[x,11.3,26],[x,10.6,24.2]];})},
+{g:'h',n:'Pogo №1–2 → питание тела',d:'VBAT и GND: аккумулятор головы питает тело (моторы, C3, PCA9685). Вдоль левой стенки к входу стабилизатора.',r:0.5,a:['pgh'],b:['reg'],c:[WC.RED,WC.BLK],w:[
+ [[-10,10.6,30],[-10,11.3,28.6],[-19,11.3,28.6],[-21,15,28.6],[-34.4,15,28.6],[-34.4,15,-19],[-26,15,-19],[-22.3,4.6,-19]],
+ [[-6,10.6,30],[-6,11.3,27],[-19,11.3,27],[-21,15,27],[-33,15,27],[-33,15,-9],[-26,15,-9],[-22.3,4.6,-9]]]},
+{g:'h',n:'Pogo №3–4 → I2C',d:'SCL и SDA: голова командует телом. Короткие провода к переднему ряду ESP.',r:0.3,a:['pgh'],b:['esp'],c:[WC.YEL,WC.GRN],w:[
+ [[-2,10.6,30],[-2,11.3,28],[-0.64,11.3,25.8],[-0.64,10.6,24.2]],
+ [[2,10.6,30],[2,11.3,28],[1.9,11.3,25.8],[1.9,10.6,24.2]]]},
+{g:'h',n:'Pogo №5 → диод → зарядка',d:'5 В от подставки на вход IN+ TP4056. Диод Шоттки 1N5819 (чёрный с полоской) не даёт USB головы подать напряжение на pogo.',r:0.4,a:['pgh'],b:['tp'],c:[WC.V5],dio:[0,6,0.27],w:[
+ [[6,10.6,30],[6,11.3,28],[6,11.3,26.6],[6,21,26.6],[6,21,-3],[6,13,-5],[6,13,-40],[11,13,-42.5],[11,7.6,-42.5]]]},
+// ---- шасси
+{g:'c',n:'Pogo → ESP32-C3 (питание)',d:'VBAT и GND из головы на 5V/GND C3, её стабилизатор делает 3,3 В.',r:0.5,a:['pgc'],b:['c3'],c:[WC.RED,WC.BLK],w:[
+ [[-10,34.1,30],[-10,27.5,30],[-10,27.5,22],[10.5,27.5,22],[10.5,27.5,-4.18],[10.5,21.5,-4.18],[7.7,19.35,-4.18]],
+ [[-6,34.1,30],[-6,27.5,30],[-6,27.5,23.4],[11.9,27.5,23.4],[11.9,27.5,-6.25],[11.9,21.5,-6.25],[7.7,19.35,-6.25]]]},
+{g:'c',n:'Pogo → ESP32-C3 (I2C)',d:'SCL и SDA от головы. C3 — ведомый I2C с адресом 0x42.',r:0.3,a:['pgc'],b:['c3'],c:[WC.YEL,WC.GRN],w:[
+ [[-2,34.1,30],[-2,30.5,30],[-2,30.5,2.03],[-10.5,30.5,2.03],[-10.5,21.5,2.03],[-7.7,19.35,2.03]],
+ [[2,34.1,30],[2,30.5,30],[2,30.5,-0.04],[-10.5,30.5,-0.04],[-10.5,21.5,-0.04],[-7.7,19.35,-0.04]]]},
+{g:'c',n:'C3 → драйвер (питание моторов)',d:'VBAT и GND на VM/GND DRV8833.',r:0.5,a:['c3'],b:['drv'],c:[WC.RED,WC.BLK],w:[
+ [[7.7,19.35,-4.18],[9.9,18.6,-3],[9.9,12,-3],[9.9,12,-7.3],[7.7,8,-7.3]],
+ [[7.7,19.35,-6.25],[11.3,18.6,-7.6],[11.3,12,-7.6],[11.3,12,-9.84],[7.7,8,-9.84]]]},
+{g:'c',n:'C3 → драйвер (управление)',d:'AIN1, AIN2, BIN1, BIN2 — ШИМ задаёт скорость и направление моторов.',r:0.3,a:['c3'],b:['drv'],c:[WC.BLU,WC.WHT,WC.ORG,WC.PUR],w:[[6.17,13,-12.38],[4.1,13.8,-14.92],[2.03,14.6,-17.46],[-0.04,15.4,-20]].map(function(q){return [[7.7,19.35,q[0]],[9.5,20,q[0]],[q[1],20,q[0]],[q[1],14.5,q[0]],[q[1],14.5,q[2]],[7.7,14.5,q[2]],[7.7,8,q[2]]];})},
+{g:'c',n:'Мотор левый → драйвер',d:'AOUT1/AOUT2 к выводам N20. Между моторами вниз и по полу вперёд к драйверу.',r:0.35,a:['mtl'],b:['drv'],c:[WC.RED,WC.BLK],w:[
+ [[-3,21.5,-36],[-0.8,21.5,-35.2],[-0.8,11,-35.2],[-4,11,-35.2],[-4,11,-20],[-7.7,11,-20],[-7.7,8,-20]],
+ [[-3,16.5,-36],[-0.8,16.5,-36.8],[-0.8,11.8,-36.8],[-3.2,11.8,-36.8],[-3.2,11.8,-17.46],[-7.7,11.8,-17.46],[-7.7,8,-17.46]]]},
+{g:'c',n:'Мотор правый → драйвер',d:'BOUT1/BOUT2 к выводам N20.',r:0.35,a:['mtr'],b:['drv'],c:[WC.RED,WC.BLK],w:[
+ [[3,21.5,-36],[0.8,21.5,-34],[0.8,12.6,-34],[-2.4,12.6,-34],[-2.4,12.6,-14.92],[-7.7,12.6,-14.92],[-7.7,8,-14.92]],
+ [[3,16.5,-36],[0.8,16.5,-38],[0.8,13.4,-38],[-1.6,13.4,-38],[-1.6,13.4,-12.38],[-7.7,13.4,-12.38],[-7.7,8,-12.38]]]},
+{g:'c',n:'Контакты зарядки → pogo',d:'Левый контакт 5 В → диод 1N5819 → pogo №5, правый — земля → pogo №2. Так голова заряжается, когда робот стоит у подставки.',r:0.4,a:['ch1','ch2'],b:['pgc'],c:[WC.V5,WC.BLK],dio:[0,1,0.5],w:[
+ [[-10,11,41.6],[-10,11,40.2],[-10,31,40.2],[-10,31,36],[6,31,36],[6,31,31.5],[6,34.1,30]],
+ [[10,11,41.6],[10,11,40.2],[10,29,40.2],[10,29,37.4],[-6,29,37.4],[-6,29,32.2],[-6,34.1,30]]]},
+// ---- паучок
+{g:'s',n:'Li-Po 2S → UBEC',d:'7,4 В на вход понижайки, провод 20 AWG вдоль UBEC к её переднему концу.',r:0.6,a:['sbat'],b:['ubec'],c:[WC.RED,WC.BLK],w:[-1,1].map(function(s){return [[s*4.5,24.9,10],[s*4.5,24.9,12],[s*10.6,22.4,13.5],[s*10.6,22.4,52],[s*2,22.4,52],[s*2,22.4,50]];})},
+{g:'s',n:'UBEC → PCA9685 (V+)',d:'5 В до 5 А в клеммник питания серво.',r:0.45,a:['ubec'],b:['pca'],c:[WC.BRN,WC.RED],w:[
+ [[-1,22.4,15],[-1,22.4,13.5],[-1,30.4,13.5],[-1,30.4,26.5],[0.1,35.5,26.5],[0.1,35.5,23]],
+ [[0,22.4,15],[0,22.4,13.5],[0,30.4,13.5],[0,30.4,26.5],[3.9,35.5,26.5],[3.9,35.5,23]]]},
+{g:'s',n:'Pogo → PCA9685',d:'VBAT → VCC (логика), GND, SCL, SDA. Над платой к ряду контактов у заднего края.',r:0.3,a:['pgs'],b:['pca'],c:[WC.RED,WC.BLK,WC.YEL,WC.GRN],w:[
+ [[-10,38.1,30],[-10,35.9,29],[6.6,35.9,29],[6.6,35.9,25.2],[6.6,40.2,25.2],[6.6,40.2,-36.6],[3.66,33.2,-36.6]]].concat([[-6,-6.5],[-2,-1.42],[2,1.12]].map(function(q){return [[q[0],38.1,30],[q[0],37.3,29],[q[0],37.3,25.2],[q[0],40.2,25.2],[q[0],40.2,-36.6],[q[1],33.2,-36.6]];}))},
+// ---- подставка (без проверки: внутри нет деталей из таблицы)
+{g:'d',n:'USB-C → pogo подставки',d:'5 В и земля на площадки №5 и №2 выступа-ключа: через них заряжается голова.',r:0.5,c:[WC.RED,WC.BLK],w:[1,-1].map(function(s){return [[s*1.5,5.8,-33],[s*1.5,8,-30],[s*6,8,-24],[s*6,8,22],[s*6,26,30],[s*6,29.5,30]];})},
+{g:'d',n:'USB-C → ИК-маяк',d:'Питание платы маяка.',r:0.4,c:[WC.RED,WC.BLK],w:[1,-1].map(function(s){return [[s*4.5,5.8,-33],[s*4.5,9.5,-30],[s*10,9.5,-24],[s*10,9.5,40],[s*3,18,43.6]];})},
+{g:'d',n:'USB-C → пластина зарядки',d:'5 В на правый пружинный контакт, земля на левый. Робот стоит к подставке носом, поэтому стороны зеркальны контактам шасси.',r:0.5,c:[WC.RED,WC.BLK],w:[1,-1].map(function(s){return [[s*7,5.8,-33],[s*7,5,-30],[s*14,5,-24],[s*14,5,46],[s*10,11,52],[s*10,11,59.5]];})}
+];
+// Серво паучка: жгут вдоль каждого борта, к нему кабели 3 бёдер и 3 колен; у PCA9685 каждый выходит к своему каналу (коричневый GND, красный 5 В, оранжевый ШИМ).
+(function(){var SC=[WC.BRN,WC.RED,WC.ORG],RX=[-11.1,-8.56,-6.02],NM={'-1':'зад.','0':'сред.','1':'пер.'};
+[-1,1].forEach(function(sd){var side=sd<0?'лев.':'прав.';
+WIRES.push({g:'s',hn:1,j:sd,n:'Жгут серво '+(sd<0?'левый':'правый'),d:'6 кабелей серво в оплётке: 3 бедра и 3 колена. Идёт вдоль борта между серво и PCA9685.',r:2.2,R:6,c:[0x26272b],w:[[[sd*16,37.5,43],[sd*16,37.5,-36]]]});
+[-1,0,1].forEach(function(row){var id='sh'+({'1':1,'0':3,'-1':5}[row]+(sd>0?1:0));
+[0,1].forEach(function(kn){var ch=(row+1)*2+kn+(sd>0?10:0),z=-34+2.54*ch,zk=row*33+8;
+var fan=[0,1,2].map(function(i){var h=sd<0?[35.6,36.4,37.2][i]:[37.2,36.4,35.6][i];return [[sd*15,h,z],[RX[i],h,z],[RX[i],33.2,z]];});
+var stub=[0,1,2].map(function(i){return kn?[[sd*30,19,zk+(i-1)*0.7],[sd*30,30,zk+(i-1)*0.7],[sd*17.8,36.6,zk+(i-1)*0.7]]:[[sd*23.5,39.9,row*33+(i-1)],[sd*17.6,38.6,row*33+(i-1)]];});
+WIRES.push({g:'s',j:sd,n:'Кабель серво '+(kn?'колена':'бедра')+', '+side+' '+NM[row]+' → канал '+ch,
+d:(kn?'Идёт по ноге и входит в корпус через отверстие в днище у бедра, дальше в жгут. ':'Из серво бедра сразу в жгут. ')+'У PCA9685 выходит к каналу '+ch+': коричневый GND, красный 5 В, оранжевый ШИМ.',
+r:0.35,a:kn?[]:[id],b:['pca'],c:SC.concat(SC),sw:[[0,0],[0,0],[0,0],[0,1],[0,1],[0,1]],w:stub.concat(fan)});});});});})();
+// Скругление углов ломаной (радиус R, не больше 45% соседних отрезков) и точки через ≈0,5 мм
+function wPath(P,R){R=R||1.5;var out=[],n=P.length,i,k;
+function L(a,b,t){return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];}
+function D(a,b){return Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]);}
+function add(p){var l=out[out.length-1];if(!l||D(l,p)>1e-6)out.push(p);}
+function line(a,b){var m=Math.max(1,Math.ceil(D(a,b)/0.5));for(var j=0;j<=m;j++)add(L(a,b,j/m));}
+var cur=P[0];for(i=1;i<n-1;i++){var A=P[i-1],B=P[i],C2=P[i+1],d1=D(A,B),d2=D(B,C2);if(d1<1e-6||d2<1e-6)continue;var t=Math.min(R,d1*0.45,d2*0.45),p1=L(B,A,t/d1),p2=L(B,C2,t/d2);
+line(cur,p1);for(k=1;k<=8;k++){var u=k/8,a=(1-u)*(1-u),b=2*u*(1-u),c=u*u;add([a*p1[0]+b*B[0]+c*p2[0],a*p1[1]+b*B[1]+c*p2[1],a*p1[2]+b*B[2]+c*p2[2]]);}cur=p2;}
+line(cur,P[n-1]);return out;}
+// Детали для проверки проводов: у PCA9685 — плата, клеммник и чип (а не общий брусок с клеммником)
+function wBoxes(p){if(p.id==='pca')return [{x0:-12.5,x1:12.5,y0:31.6,y1:33.2,z0:-38,z1:24},{x0:-1.8,x1:5.8,y0:33.2,y1:39.2,z0:13,z1:23},{x0:-0.2,x1:4.2,y0:33.2,y1:34.2,z0:-15.85,z1:-6.15}];return [bx(p)];}
+function bdist(b,x,y,z){return Math.hypot(Math.max(b.x0-x,0,x-b.x1),Math.max(b.y0-y,0,y-b.y1),Math.max(b.z0-z,0,z-b.z1));}
+// Точки проводов кабеля: [{pts,r}] (у шлейфа — середина и оба края)
+function wireSamples(c){var res=[];
+if(c.fpc){c.legs.forEach(function(lg){var pts=wPath(lg.p,2);[-1,0,1].forEach(function(e){res.push({pts:pts.map(function(p){return [p[0]+lg.ax[0]*e*c.wd/2,p[1]+lg.ax[1]*e*c.wd/2,p[2]+lg.ax[2]*e*c.wd/2];}),r:0.2});});});return res;}
+c.w.forEach(function(P){res.push({pts:wPath(P,c.R||Math.max(1.5,c.r*3)),r:c.r});});return res;}
+function checkWires(){var out=[],S=[],EX=10;
+WIRES.forEach(function(c,ci){if(c.g==='d')return;var Q=cav(c.g),own=(c.a||[]).concat(c.b||[]),pr={};
+wireSamples(c).forEach(function(w,wi){var s=0,Ls=0,i,p,q;for(i=1;i<w.pts.length;i++)Ls+=Math.hypot(w.pts[i][0]-w.pts[i-1][0],w.pts[i][1]-w.pts[i-1][1],w.pts[i][2]-w.pts[i-1][2]);
+for(i=0;i<w.pts.length;i++){p=w.pts[i];if(i)s+=Math.hypot(p[0]-w.pts[i-1][0],p[1]-w.pts[i-1][1],p[2]-w.pts[i-1][2]);var near=(s<EX||Ls-s<EX);
+if(sdf3(Q,p[0],p[1],p[2])>Q.k-w.r+0.02)pr['выходит за стенку корпуса']=1;
+PARTS.forEach(function(q){if(q.g!==c.g)return;if(near&&own.indexOf(q.id)>=0)return;if(wBoxes(q).some(function(b){return bdist(b,p[0],p[1],p[2])<w.r-0.02;}))pr['задевает: '+q.name]=1;});
+OBST.forEach(function(o){if(o.g===c.g&&bdist(bx(o),p[0],p[1],p[2])<w.r-0.02)pr['задевает: '+o.name]=1;});
+S.push({p:p,r:w.r,ci:ci,wi:wi,ne:(s<4||Ls-s<4)});}});
+for(var k in pr)out.push(c.n+' — '+k);});
+var H={},cs=3;S.forEach(function(a,ai){var kx=Math.floor(a.p[0]/cs),ky=Math.floor(a.p[1]/cs),kz=Math.floor(a.p[2]/cs);(H[kx+','+ky+','+kz]=H[kx+','+ky+','+kz]||[]).push(ai);});
+var seen={};S.forEach(function(a,ai){var kx=Math.floor(a.p[0]/cs),ky=Math.floor(a.p[1]/cs),kz=Math.floor(a.p[2]/cs);
+for(var dx=-1;dx<=1;dx++)for(var dy=-1;dy<=1;dy++)for(var dz=-1;dz<=1;dz++){var L2=H[(kx+dx)+','+(ky+dy)+','+(kz+dz)];if(!L2)continue;
+L2.forEach(function(bi){if(bi<=ai)return;var b=S[bi];if(a.ci===b.ci&&a.wi===b.wi)return;var ca=WIRES[a.ci],cb=WIRES[b.ci];if(ca.g!==cb.g)return;
+if((ca.hn&&cb.j===ca.j)||(cb.hn&&ca.j===cb.j))return;if(a.ne&&b.ne)return;if(ca.fpc&&a.ci===b.ci)return;
+if(Math.hypot(a.p[0]-b.p[0],a.p[1]-b.p[1],a.p[2]-b.p[2])<a.r+b.r-0.05){var key=Math.min(a.ci,b.ci)+'/'+Math.max(a.ci,b.ci);if(!seen[key]){seen[key]=1;out.push('провода касаются: '+ca.n+(a.ci===b.ci?'':' × '+cb.n)+' около ('+a.p.map(function(v){return Math.round(v*10)/10;}).join(', ')+')');}}});}});
+return out;}
+
+if(typeof module!=='undefined'){module.exports={HEAD:HEAD,CH:CH,SPD:SPD,SPB:SPB,PARTS:PARTS,checkAll:checkAll,bodyDims:bodyDims,WIRES:WIRES,checkWires:checkWires};}
 
 </script>
 <script>
@@ -541,7 +642,7 @@ S.mntL=[];
 // Выступ-ключ на крыше тела: 6 pogo спереди, 2 конусных штыря разного диаметра (ключ), 4 магнита 8×3 заподлицо
 function mountBoss(par,y0){var g=new THREE.Group();g.position.set(0,y0,MNT.Z);par.add(g);
 g.add(shellExt(MNT.W,MNT.D,MNT.H,MNT.R,1,M.shell));
-for(var k=0;k<6;k++){var pd=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,0.6,14),M.gold);pd.position.set(-10+k*4,MNT.H+0.2,10);g.add(pd);S.mntL.push([pd,'Pogo-площадка','6 контактов: питание, земля, SDA, SCL, 5 В заряд, запас. Подпружиненные штырьки головы прижимаются к ним.']);}
+for(var k=0;k<6;k++){var pd=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,0.6,14),M.gold);pd.position.set(-10+k*4,MNT.H+0.2,10);g.add(pd);S.mntL.push([pd,'Pogo-площадка','6 контактов: питание, земля, SCL, SDA, 5 В заряд, запас. Подпружиненные штырьки головы прижимаются к ним.']);}
 [[-10,3],[1,2]].forEach(function(q){var pin=new THREE.Mesh(new THREE.CylinderGeometry(q[1]*0.5,q[1],4,20),M.metal);pin.position.set(0,MNT.H+2,q[0]);g.add(pin);
 S.mntL.push([pin,'Штырь-ключ Ø'+(q[1]*2),'Конусный стальной штырь. Штыри разного диаметра — голову нельзя поставить задом наперёд, вбок она не сдвинется.']);});
 [-13,13].forEach(function(x){[-10,1].forEach(function(z){var mg=new THREE.Mesh(new THREE.CylinderGeometry(4,4,0.5,24),M.metal);mg.position.set(x,MNT.H+0.05,z);g.add(mg);
@@ -648,8 +749,6 @@ S.partsD=new THREE.Group();dock.add(S.partsD);
 var ub=pcb(16,14,0x1d6b45);ub.position.set(0,5,-39);S.partsD.add(ub);box(ub,9,3.2,7.5,0,2.4,-4.5,M.metal);
 var ib=pcb(34,10,0x1d6b45);ib.rotation.x=Math.PI/2;ib.position.set(0,21,44.5);S.partsD.add(ib);
 [-8,8].forEach(function(x){var led=new THREE.Mesh(new THREE.CylinderGeometry(2.5,2.5,5,16),phys(0x3a2f4f,0.2,0));led.rotation.x=Math.PI/2;led.position.set(x,21,47.8);S.partsD.add(led);});
-S.partsD.add(seg(new THREE.Vector3(0,6.5,-34),new THREE.Vector3(0,18,43),0.8,M.dark));
-S.partsD.add(seg(new THREE.Vector3(4,5,-34),new THREE.Vector3(4,9,48),0.8,M.dark));
 // ---------- Паучок: 6 ног, на каждой 2 серво MG90S (в корпусе — поворот вперёд/назад, в колене — подъём). Колени выше корпуса, корпус низко.
 var spider=new THREE.Group();spider.visible=false;scene.add(spider);S.spider=spider;
 var sb=shellExt(SPB.W,SPB.D,SPB.H,SPB.R,SPB.B,M.shell);sb.position.y=SPB.Y0;spider.add(sb);
@@ -716,7 +815,7 @@ var view=document.getElementById('view');
 function $(id){return document.getElementById(id);}
 var mode='tr';
 var moving=false,odo=0,gt=0,lastT=0,motionTxt='';
-var dancing=false,dz=0,sel=null,selBox=null,selMat=null;
+var dancing=false,dz=0,sel=null,selBox=null,selMat=null,selW=null;
 var solo='all',D0=470; // осмотр по частям: all — весь робот, head — только голова, body — только тело
 var S=null;
 try{
@@ -977,22 +1076,42 @@ else if(y===30.3)lab(c,'Магнит','Держит голову на подст
 else if(y===21&&z>50)lab(c,'ИК-маяк','По нему робот находит подставку.');
 else if(z<-50)lab(c,'Кабель USB-C','Питание подставки.');});
 var pd=S.partsD.children;lab(pd[0],'Плата USB-C','Вход питания подставки.');lab(pd[1],'Плата ИК-маяка','Мигает ИК-светодиодами, чтобы робот нашёл подставку.');
-lab(pd[2],'ИК-светодиод маяка','Светит вперёд, глазом не виден.');lab(pd[3],'ИК-светодиод маяка','Светит вперёд, глазом не виден.');lab(pd[4],'Провод питания','От USB-C к маяку и pogo.');lab(pd[5],'Провод 5 В','От USB-C к контактам пластины.');
+lab(pd[2],'ИК-светодиод маяка','Светит вперёд, глазом не виден.');lab(pd[3],'ИК-светодиод маяка','Светит вперёд, глазом не виден.');
 lab(S.dkPlate,'Пластина зарядки','Выступает на 12 мм между гусеницами. Робот подъезжает носом по ИК-маяку и упирается в неё контактами шасси.');
 S.dkPins.forEach(function(c){lab(c,'Пружинный контакт','5 В на контакты зарядки шасси. x = ±10, высота 11 мм.');});
 lab(S.spider,'Корпус паучка','112 × 112 × 28 мм, днище на высоте 16 мм.');
 S.mntL.forEach(function(a){lab(a[0],a[1],a[2]);});
 S.legs.forEach(function(L){lab(L.g,'Нога паучка, '+L.name,'Изогнутое бедро и голень с резиновым наконечником. Серво бедра в корпусе, серво колена внутри ноги.');});
+// ---------- Провода: трубки по скруглённым ломаным из WIRES, шлейф камеры — плоская лента, диоды, капли припоя на площадках
+var WG={h:S.headG,c:S.body,s:S.spider,d:S.dock},WGR={},wiresBuilt=false,SOLG=new THREE.SphereGeometry(1,10,8),SOLM=dm(0xc5c9cf,0.3,0.9);
+function v3(p){return new THREE.Vector3(p[0],p[1],p[2]);}
+function buildWires(){wiresBuilt=true;['h','c','s','d'].forEach(function(k){var g=new THREE.Group();g.visible=false;WG[k].add(g);WGR[k]=g;});
+WIRES.forEach(function(cb){var g=new THREE.Group(),mats=[];WGR[cb.g].add(g);
+function mat(col){var m=new THREE.MeshStandardMaterial({color:C(col),roughness:cb.hn?0.85:0.45,metalness:cb.fpc?0.2:0.05,side:cb.fpc?THREE.DoubleSide:THREE.FrontSide});mats.push(m);return m;}
+if(cb.fpc){var fm=mat(cb.c[0]);cb.legs.forEach(function(lg){var pts=wPath(lg.p,2),a=v3(lg.ax).multiplyScalar(cb.wd/2),pos=[],idx=[];
+pts.forEach(function(p,i){var c=v3(p);pos.push(c.x-a.x,c.y-a.y,c.z-a.z,c.x+a.x,c.y+a.y,c.z+a.z);if(i){var b=2*i;idx.push(b-2,b-1,b,b-1,b+1,b);}});
+var geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();g.add(new THREE.Mesh(geo,fm));});}
+else{var MC={};cb.w.forEach(function(P,i){var col=cb.c[i%cb.c.length],m=MC[col]||(MC[col]=mat(col));
+var pts=wPath(P,cb.R||Math.max(1.5,cb.r*3)).map(v3),curve=new THREE.CatmullRomCurve3(pts,false,'centripetal');
+var tg=new THREE.TubeGeometry(curve,Math.min(400,Math.max(8,Math.round(curve.getLength()/0.8))),cb.r,cb.hn?14:7,false);var me=new THREE.Mesh(tg,m);me.castShadow=true;g.add(me);
+var sw=cb.hn?[0,0]:(cb.sw?cb.sw[i]:[1,1]);[0,1].forEach(function(e){if(!sw[e])return;var s2=new THREE.Mesh(SOLG,SOLM);s2.position.copy(pts[e?pts.length-1:0]);s2.scale.setScalar(cb.r*1.5);g.add(s2);});});
+if(cb.dio){var P2=cb.w[cb.dio[0]],a2=v3(P2[cb.dio[1]]),b2=v3(P2[cb.dio[1]+1]),dir=b2.clone().sub(a2).normalize(),ctr=a2.clone().lerp(b2,cb.dio[2]),q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),dir);
+var bd=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,4.5,16),mat(0x111214));bd.position.copy(ctr);bd.quaternion.copy(q);g.add(bd);
+var bnd=new THREE.Mesh(new THREE.CylinderGeometry(1.25,1.25,0.8,16),SOLM);bnd.position.copy(ctr).addScaledVector(dir,1.6);bnd.quaternion.copy(q);g.add(bnd);}}
+g.userData.info={n:cb.n,d:cb.d,w:1};g.userData.mats=mats;});}
+window.__wires=function(on){if(on&&!wiresBuilt)buildWires();for(var k in WGR)WGR[k].visible=on;};
 var PG={};PG[S.partsH.uuid]=PG[S.partsC.uuid]=PG[S.partsS.uuid]=PG[S.partsD.uuid]=1;
 function shown(o){while(o){if(!o.visible&&!PG[o.uuid])return false;o=o.parent;}return true;}
 function vis(o){while(o){if(!o.visible)return false;o=o.parent;}return true;}
 function infoOf(o){while(o){if(o.userData&&o.userData.info)return {o:o,i:o.userData.info};o=o.parent;}return null;}
 function select(f){
 if(selMat){if(selMat.__det)selMat.visible=false;else{selMat.emissive.setHex(0);selMat.emissiveIntensity=0;}selMat=null;}
+if(selW){selW.forEach(function(m){m.emissive.setHex(0);m.emissiveIntensity=0;});selW=null;}
 if(selBox){scene.remove(selBox);selBox.geometry.dispose();selBox=null;}
 sel=f;if(!f){$('pick').hidden=true;return;}
 selBox=new THREE.BoxHelper(f.o,0xe8742a);selBox.material.depthTest=false;selBox.material.transparent=true;selBox.renderOrder=10;scene.add(selBox);
 if(f.i.part&&f.o.material){selMat=f.o.material;selMat.__det=!!f.i.part.det;if(selMat.__det)selMat.visible=true;else if(selMat.emissive){selMat.emissive.setHex(0xe8742a);selMat.emissiveIntensity=0.8;}}
+if(f.i.w&&f.o.userData.mats){selW=f.o.userData.mats;selW.forEach(function(m){m.emissive.setHex(0xe8742a);m.emissiveIntensity=0.6;});}
 $('pickn').textContent=f.i.n;$('pickd').textContent=f.i.d||'';
 $('picks').textContent=f.i.part?('Размер '+f.i.part.s.map(fmt).join(' × ').replace(/\./g,',')+' мм'):'';$('pick').hidden=false;}
 window.__select=select;
@@ -1000,7 +1119,7 @@ var ray=new THREE.Raycaster(),v2=new THREE.Vector2();
 function pickAt(x,y){var r=cv.getBoundingClientRect();v2.set((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1);ray.setFromCamera(v2,cam);
 var hits=ray.intersectObjects([S.headG,S.body,S.dock,S.spider],true),best=null,first=null,inner=$('inner').checked;
 for(var i=0;i<hits.length;i++){var h=hits[i];if(h.object.type==='LineSegments'||!vis(h.object))continue;var f=infoOf(h.object);if(!f)continue;
-if(f.i.part){best=f;break;}if(!first)first=f;if(!inner)break;}
+if(f.i.part||f.i.w){best=f;break;}if(!first)first=f;if(!inner)break;}
 select(best||first);}
 window.__pickAt=pickAt;
 var down=null;
@@ -1095,10 +1214,10 @@ if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4)cu
 links.forEach(function(a,i){var on=(i===cur);if(a.classList.contains('on')!==on){a.classList.toggle('on',on);if(on){var n=a.parentNode;if(n.scrollWidth>n.clientWidth)n.scrollLeft=a.offsetLeft-n.offsetLeft-8;}}});}
 window.addEventListener('scroll',spy,{passive:true});window.addEventListener('resize',spy);spy();
 var op=document.getElementById('op'),inner=document.getElementById('inner');
-function setMode(m){op.value=(m==='inner')?25:100;op.oninput&&op.oninput.call(op);inner.checked=(m==='inner');inner.onchange&&inner.onchange.call(inner);
+function setMode(m){op.value=(m==='design')?100:25;op.oninput&&op.oninput.call(op);inner.checked=(m!=='design');inner.onchange&&inner.onchange.call(inner);if(window.__wires)window.__wires(m==='wires');
 [].forEach.call(document.querySelectorAll('#mode button'),function(b){b.classList.toggle('on',b.getAttribute('data-mode')===m);});}
 [].forEach.call(document.querySelectorAll('#mode button'),function(b){b.onclick=function(){setMode(b.getAttribute('data-mode'));};});
-setMode((location.hash.indexOf('inner')>=0)?'inner':'design');
+setMode(location.hash.indexOf('wires')>=0?'wires':location.hash.indexOf('inner')>=0?'inner':'design');
 var vb=document.getElementById('vbox'),mx=document.getElementById('vmax');
 function setMax(on){vb.classList.toggle('max',on);document.body.classList.toggle('lock',on);mx.innerHTML=on?'✕<span> Свернуть</span>':'⤢<span> На весь экран</span>';mx.setAttribute('aria-label',on?'Свернуть':'На весь экран');window.dispatchEvent(new Event('resize'));}
 mx.onclick=function(){setMax(!vb.classList.contains('max'));};
